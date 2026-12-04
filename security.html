@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Locking Down Your Linux Server</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: an illustrated handbook. One reading column like a book page, a sticky contents rail on wide screens,
+   and every chapter wears its own colour so a beginner always knows where they are. */
+:root{
+  --paper:#f7f8fb; --page:#ffffff; --ink:#1c1a29; --ink-soft:#575470; --rule:#e2e1ea;
+  --code-bg:#1f1c33; --code-fg:#f4f1ff; --code-dim:#a29cc4;
+  --c0:#5b5bd6; --c1:#e0533d; --c2:#0f9b8e; --c3:#e89a1c; --c4:#3a63b8; --c5:#c2367a;
+  --c6:#2f9a4c; --c7:#8a4fcf; --c8:#d9472b; --c9:#0b84b5; --c10:#b5651d; --c11:#4a6b2f; --c12:#6c5ce7;
+  --good:#1f8a4c; --warn:#c2410c;
+  --f-display:"Gloock", "Georgia", serif;
+  --f-body:"Literata", "Iowan Old Style", "Georgia", serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12111a; --page:#1a1925; --ink:#ecebf5; --ink-soft:#a9a6c2; --rule:#2d2b3d;
+  --code-bg:#0c0b14; --code-fg:#f4f1ff; --code-dim:#8f89b3;
+  --c0:#8e8ef0; --c1:#ff7a63; --c2:#3fd0c0; --c3:#ffbe4d; --c4:#7d9df0; --c5:#ee6aa8;
+  --c6:#5fcf7d; --c7:#b58cf0; --c8:#ff7b5c; --c9:#4bbde8; --c10:#e39a52; --c11:#93c46a; --c12:#a39bf5;
+  --good:#5fcf7d; --warn:#ff9a62; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12111a; --page:#1a1925; --ink:#ecebf5; --ink-soft:#a9a6c2; --rule:#2d2b3d;
+  --code-bg:#0c0b14; --code-fg:#f4f1ff; --code-dim:#8f89b3;
+  --c0:#8e8ef0; --c1:#ff7a63; --c2:#3fd0c0; --c3:#ffbe4d; --c4:#7d9df0; --c5:#ee6aa8;
+  --c6:#5fcf7d; --c7:#b58cf0; --c8:#ff7b5c; --c9:#4bbde8; --c10:#e39a52; --c11:#93c46a; --c12:#a39bf5;
+  --good:#5fcf7d; --warn:#ff9a62; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17.5px;line-height:1.7;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:40px}
+@media (min-width:1100px){.wrap{grid-template-columns:250px minmax(0,1fr)}}
+main{min-width:0;max-width:760px}
+
+/* ---- Cover ---- */
+.cover{max-width:1180px;margin:0 auto;padding-block:56px 40px;display:grid;gap:28px}
+.cover .spines{display:flex;gap:6px;height:14px}
+.cover .spines span{flex:1;border-radius:4px}
+.cover .kicker{font-family:var(--f-mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.cover h1{font-family:var(--f-display);font-weight:400;font-size:clamp(42px,7vw,80px);line-height:1.02;margin:0;text-wrap:balance;max-width:14ch}
+.cover h1 em{font-style:normal;color:var(--c1)}
+.cover .lede{font-size:20px;max-width:58ch;color:var(--ink-soft);margin:0}
+.cover .meta{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-family:var(--f-mono);font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--rule);background:var(--page);color:var(--ink-soft)}
+
+/* ---- Contents rail ---- */
+nav.toc{font-size:14.5px;line-height:1.45}
+nav.toc details{background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:12px 16px}
+nav.toc summary{cursor:pointer;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+nav.toc ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+nav.toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;padding:5px 8px;border-radius:8px}
+nav.toc a:hover,nav.toc a:focus-visible{background:color-mix(in srgb,var(--hue) 14%,transparent);outline:none}
+nav.toc .n{font-family:var(--f-mono);font-size:12px;color:var(--hue);min-width:22px;font-weight:600}
+@media (min-width:1100px){nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto}}
+
+/* ---- Chapters ---- */
+.chapter{--hue:var(--c0);padding-block:48px 8px;border-top:1px solid var(--rule)}
+.chapter:first-of-type{border-top:0;padding-top:8px}
+.ch-head{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:end;margin-bottom:22px}
+.ch-num{font-family:var(--f-display);font-size:88px;line-height:.8;color:var(--hue)}
+.ch-label{font-family:var(--f-mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hue);font-weight:600}
+.ch-head h2{grid-column:1 / -1;font-family:var(--f-display);font-weight:400;font-size:clamp(32px,4.6vw,46px);line-height:1.08;margin:6px 0 0;text-wrap:balance}
+.ch-bar{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--hue) 0 34%,color-mix(in srgb,var(--hue) 30%,transparent) 34% 100%);margin-bottom:26px}
+h3{font-family:var(--f-body);font-weight:700;font-size:22px;line-height:1.3;margin:38px 0 10px;text-wrap:balance}
+h3 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--hue);margin-right:10px;vertical-align:middle;position:relative;top:-2px}
+p{margin:0 0 14px;max-width:66ch}
+ul,ol{margin:0 0 16px;padding-left:22px;max-width:64ch}
+li{margin-bottom:6px}
+code{font-family:var(--f-mono);font-size:.86em;background:color-mix(in srgb,var(--hue) 12%,transparent);padding:1px 6px;border-radius:6px}
+.learn{background:color-mix(in srgb,var(--hue) 10%,var(--page));border:1px solid color-mix(in srgb,var(--hue) 30%,transparent);border-radius:16px;padding:16px 20px;margin-bottom:24px}
+.learn b{display:block;font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--hue);margin-bottom:6px}
+.learn ul{margin:0}
+
+/* Story / analogy panel */
+.story{position:relative;border-radius:16px;padding:18px 22px 18px 58px;margin:20px 0;background:var(--page);border:1px solid var(--rule)}
+.story::before{content:"\201C";position:absolute;left:16px;top:6px;font-family:var(--f-display);font-size:58px;color:var(--hue);line-height:1}
+.story p:last-child{margin-bottom:0}
+
+/* Callouts */
+.note{border-radius:14px;padding:14px 18px;margin:18px 0;border:1px solid}
+.note p:last-child{margin-bottom:0}
+.note .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:4px}
+.note.careful{background:color-mix(in srgb,var(--warn) 9%,var(--page));border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.note.careful .k{color:var(--warn)}
+.note.tip{background:color-mix(in srgb,var(--good) 9%,var(--page));border-color:color-mix(in srgb,var(--good) 40%,transparent)}
+.note.tip .k{color:var(--good)}
+
+/* ---- Command card: plain words FIRST, then the command ---- */
+.cmd{background:var(--page);border:1px solid var(--rule);border-radius:16px;margin:18px 0 22px;overflow:hidden}
+.cmd .does{padding:16px 20px 12px;margin:0;max-width:none}
+.cmd .does .tag{display:inline-block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#fff;background:var(--hue);padding:3px 9px;border-radius:6px;margin-right:8px;vertical-align:2px}
+.cmd .where{display:inline-block;font-family:var(--f-mono);font-size:11.5px;padding:3px 9px;border-radius:6px;border:1px solid var(--rule);color:var(--ink-soft);vertical-align:2px;margin-left:4px}
+.cmd .code{position:relative;background:var(--code-bg)}
+.cmd pre{margin:0;padding:16px 92px 16px 20px;overflow-x:auto;color:var(--code-fg);font-family:var(--f-mono);font-size:14.5px;line-height:1.6}
+.cmd pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.cmd pre .c{color:var(--code-dim)}
+.copy{position:absolute;top:10px;right:10px;font-family:var(--f-mono);font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #4a4566;background:#2c2846;color:#f4f1ff;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#3a3560;outline:2px solid var(--hue);outline-offset:1px}
+.parts{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 16px;margin:0;padding:14px 20px;border-top:1px solid var(--rule);font-size:15.5px;line-height:1.5}
+.parts dt{font-family:var(--f-mono);font-size:13.5px;color:var(--hue);font-weight:600;overflow-wrap:anywhere}
+.parts dd{margin:0;min-width:0}
+.cmd .result{margin:0;padding:12px 20px;border-top:1px solid var(--rule);font-size:15.5px;max-width:none}
+.cmd .foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 20px 14px;border-top:1px solid var(--rule)}
+.watch{font-family:var(--f-mono);font-size:12.5px;text-decoration:none;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--hue) 14%,transparent);color:var(--ink)}
+.watch::before{content:"\25B6";font-size:9px;margin-right:7px;color:var(--hue);vertical-align:1px}
+.watch:hover,.watch:focus-visible{background:color-mix(in srgb,var(--hue) 26%,transparent);outline:none}
+.watchrow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+
+/* Diagrams */
+.figure{background:var(--page);border:1px solid var(--rule);border-radius:16px;padding:18px;margin:20px 0;overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:520px}
+.figure figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px}
+
+/* Tables */
+.tbl{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--rule);border-radius:14px;background:var(--page)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+
+/* Checklist */
+.check{list-style:none;padding:0;display:grid;gap:8px;max-width:none}
+.check label{display:flex;gap:12px;align-items:flex-start;background:var(--page);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--hue);flex:none}
+.check input:checked + span{text-decoration:line-through;color:var(--ink-soft)}
+.progress{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);margin:6px 0 14px}
+.progress b{color:var(--hue)}
+
+/* Video index */
+.vids{display:grid;gap:14px}
+.vid{background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:14px 18px}
+.vid h4{margin:0 0 2px;font-size:17px;line-height:1.35}
+.vid .by{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft);margin-bottom:8px}
+.vid .stamps{display:flex;flex-wrap:wrap;gap:6px}
+.vid .stamps a{font-size:13.5px;text-decoration:none;padding:3px 9px;border-radius:8px;border:1px solid var(--rule)}
+.vid .stamps a b{font-family:var(--f-mono);font-size:12px;color:var(--hue);margin-right:6px}
+.vid .stamps a:hover,.vid .stamps a:focus-visible{border-color:var(--hue);outline:none}
+
+.glossary{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:8px 20px;font-size:16px}
+.glossary dt{font-weight:700}
+.glossary dd{margin:0;min-width:0}
+@media (max-width:560px){.glossary,.parts{grid-template-columns:1fr}.parts dd{margin-bottom:6px}.ch-num{font-size:64px}body{font-size:16.5px}}
+footer{max-width:760px;margin:40px auto 0;color:var(--ink-soft);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.cmd,.story,.note{transition:border-color .2s}}
+
+/* Seven-layer stack with the Watching column */
+.layers{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px;margin:22px 0}
+.layers figcaption{grid-column:1 / -1;font-size:14px;color:var(--ink-soft)}
+.lstack{display:grid;gap:8px;min-width:0}
+.incoming{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft);text-align:center;padding-bottom:4px}
+.incoming::after{content:"";display:block;width:2px;height:18px;margin:6px auto 0;background:var(--ink-soft);opacity:.5}
+.layer{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--page);border:1px solid var(--rule);border-left:6px solid var(--hue);border-radius:12px;padding:10px 14px}
+.layer:hover,.layer:focus-visible{background:color-mix(in srgb,var(--hue) 10%,var(--page));outline:none}
+.layer .ln{width:30px;height:30px;border-radius:50%;background:var(--hue);color:#fff;font-family:var(--f-mono);font-weight:600;font-size:14px;display:grid;place-items:center}
+.layer .lt{display:grid;min-width:0}
+.layer .lt b{font-size:16px}
+.layer .lt span{font-size:14px;color:var(--ink-soft);line-height:1.4}
+.layer em,.watcher em{font-style:normal;font-family:var(--f-mono);font-size:12px;color:var(--hue);white-space:nowrap}
+.core{text-align:center;font-weight:700;padding:14px;border-radius:12px;border:2px solid var(--c1);background:color-mix(in srgb,var(--c1) 12%,var(--page))}
+.watcher{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);border-radius:14px;padding:16px;border:1px dashed var(--hue);background:color-mix(in srgb,var(--hue) 9%,var(--page));margin-top:36px}
+.watcher b{font-size:18px;color:var(--hue)}
+.watcher small{font-size:13px;color:var(--ink-soft)}
+.watcher ul{list-style:none;padding:0;margin:6px 0;display:grid;gap:8px;font-size:14px}
+.watcher ul li{margin:0;padding-left:16px;position:relative}
+.watcher ul li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--hue)}
+.watcher em{margin-top:auto}
+@media (max-width:640px){.layers{grid-template-columns:1fr}.watcher{margin-top:0}.layer{grid-template-columns:30px minmax(0,1fr)}.layer em{grid-column:2}}
+
+/* Per-video details */
+.vtools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px;font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft)}
+.vtoggle{font-family:var(--f-mono);font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--page);color:var(--ink);cursor:pointer}
+.vtoggle:hover,.vtoggle:focus-visible{border-color:var(--c0);outline:none}
+.vgroup{margin:20px 0 4px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--c9) 9%,var(--page));border:1px solid color-mix(in srgb,var(--c9) 30%,transparent);font-size:15.5px;max-width:none}
+.vdet{background:var(--page);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.vdet summary{display:flex;gap:14px;align-items:center;padding:14px 18px;cursor:pointer;list-style:none}
+.vdet summary::-webkit-details-marker{display:none}
+.vdet summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);font-size:20px;color:var(--hue)}
+.vdet[open] summary::after{content:"\2212"}
+.vdet summary:focus-visible{outline:2px solid var(--hue);outline-offset:-2px}
+.vnum{flex:none;width:36px;height:36px;border-radius:10px;background:var(--hue);color:#fff;font-family:var(--f-mono);font-weight:600;display:grid;place-items:center}
+.vtitle{display:grid;min-width:0}
+.vtitle b{font-size:17px;line-height:1.35}
+.vtitle small{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft)}
+.vbody{padding:0 18px 16px;border-top:1px solid var(--rule)}
+.vbody > p:first-child{margin-top:14px}
+.vk{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--hue);font-weight:600;margin:14px 0 6px}
+.vbody .tbl td:first-child{white-space:nowrap;width:1%}
+.vbody .tbl td:first-child a{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--hue);text-decoration:none;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--hue) 12%,transparent)}
+.vbody .tbl td:first-child a:hover,.vbody .tbl td:first-child a:focus-visible{background:color-mix(in srgb,var(--hue) 26%,transparent);outline:none}
+.vbody .tbl td code{white-space:normal}
+</style>
+
+<header class="cover">
+  <div class="spines" aria-hidden="true">
+    <span style="background:var(--c1)"></span><span style="background:var(--c2)"></span><span style="background:var(--c3)"></span><span style="background:var(--c4)"></span><span style="background:var(--c5)"></span><span style="background:var(--c6)"></span><span style="background:var(--c7)"></span><span style="background:var(--c8)"></span><span style="background:var(--c9)"></span><span style="background:var(--c10)"></span><span style="background:var(--c11)"></span><span style="background:var(--c12)"></span>
+  </div>
+  <div class="kicker">A beginner's handbook · built from 12 videos</div>
+  <h1>Locking down your <em>Linux server</em></h1>
+  <p class="lede">You don't need to know any commands to read this. Every command is explained in plain words first, then shown, then taken apart word by word. Each step links to the exact moment in the video where it's demonstrated.</p>
+  <div class="meta"><span class="chip">13 chapters</span><span class="chip">Ubuntu and Red Hat / CentOS</span><span class="chip">no experience needed</span></div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <details open>
+    <summary>Contents</summary>
+    <ol>
+      <li style="--hue:var(--c0)"><a href="#begin"><span class="n">00</span>Before you begin</a></li>
+      <li style="--hue:var(--c1)"><a href="#why"><span class="n">01</span>Why anyone would attack you</a></li>
+      <li style="--hue:var(--c2)"><a href="#accounts"><span class="n">02</span>You, root and sudo</a></li>
+      <li style="--hue:var(--c3)"><a href="#ssh"><span class="n">03</span>The front door: SSH</a></li>
+      <li style="--hue:var(--c4)"><a href="#ports"><span class="n">04</span>Closing the doors you don't use</a></li>
+      <li style="--hue:var(--c5)"><a href="#firewall"><span class="n">05</span>The guard at the gate: firewalls</a></li>
+      <li style="--hue:var(--c6)"><a href="#fail2ban"><span class="n">06</span>The bouncer: fail2ban</a></li>
+      <li style="--hue:var(--c7)"><a href="#updates"><span class="n">07</span>Fresh locks: updates</a></li>
+      <li style="--hue:var(--c8)"><a href="#perms"><span class="n">08</span>Who can open which file</a></li>
+      <li style="--hue:var(--c9)"><a href="#selinux"><span class="n">09</span>The extra referee: SELinux</a></li>
+      <li style="--hue:var(--c10)"><a href="#gpg"><span class="n">10</span>Sealed envelopes: encryption</a></li>
+      <li style="--hue:var(--c11)"><a href="#watch"><span class="n">11</span>Cameras and check-ups</a></li>
+      <li style="--hue:var(--c12)"><a href="#checklist"><span class="n">12</span>Your checklist</a></li>
+      <li style="--hue:var(--c0)"><a href="#videos"><span class="n">A</span>The videos, one by one</a></li>
+      <li style="--hue:var(--c0)"><a href="#words"><span class="n">B</span>Word list</a></li>
+    </ol>
+  </details>
+</nav>
+
+<main>
+
+<!-- ============ 00 BEFORE YOU BEGIN ============ -->
+<section class="chapter" id="begin" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">00</div><div class="ch-label">Start here</div><h2>Before you begin: how to talk to a server</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>What a server, a terminal and a command are</li><li>How to read any command in this book</li><li>The two "families" of Linux and why the commands differ a little</li></ul></div>
+
+  <p>A <b>server</b> is just a computer that sits somewhere (often in a data centre) and stays switched on so that it can serve websites, apps or files. Most servers run <b>Linux</b>, and most have no screen and no mouse. You control them by <b>typing instructions</b>.</p>
+  <p>The window where you type is called the <b>terminal</b>. One typed instruction is a <b>command</b>. You press <kbd>Enter</kbd>, the server does it, and prints a reply.</p>
+
+  <div class="story"><p>Think of the terminal as a <b>text message conversation with the computer</b>. You send one short, exact instruction, and it replies. It does exactly what you say, so spelling and spaces matter.</p></div>
+
+  <h3><span class="dot"></span>How to read a command</h3>
+  <p>Almost every command has the same shape: <b>the action</b>, then <b>options</b> that change how it behaves (they start with <code>-</code> or <code>--</code>), then <b>what to act on</b>.</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Lists the files in a folder, with details such as who owns each one.</p>
+    <div class="code"><pre><code>ls -l /etc</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>ls</dt><dd>the action: "list"</dd><dt>-l</dt><dd>an option: "long format", with extra details</dd><dt>/etc</dt><dd>what to act on: the folder called <code>/etc</code></dd></dl>
+  </div>
+  <p>Lines in grey that start with <code>#</code> are <b>comments</b>: notes for you, not part of the command. You never need to type them.</p>
+
+  <h3><span class="dot"></span>The magic word: sudo</h3>
+  <p>Ordinary users can't change important system settings. To do something powerful, you put <b><code>sudo</code></b> in front of the command. It means <i>"do this as the administrator"</i>. The server asks for <b>your own</b> password the first time.</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Refreshes the server's list of available software, which needs admin rights.</p>
+    <div class="code"><pre><code>sudo apt update</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>sudo</dt><dd>"as the administrator, please…"</dd><dt>apt</dt><dd>Ubuntu's app store for the terminal</dd><dt>update</dt><dd>refresh the list of what's available</dd></dl>
+  </div>
+
+  <h3><span class="dot"></span>Two families of Linux</h3>
+  <p>Linux comes in "flavours" called distributions. This book covers the two big families. Most commands are identical, but a few differ:</p>
+  <div class="tbl"><table>
+    <tr><th>Family</th><th>Examples</th><th>Installs software with</th><th>Firewall tool</th></tr>
+    <tr><td>Debian family</td><td>Ubuntu, Debian</td><td><code>apt</code></td><td><code>ufw</code></td></tr>
+    <tr><td>Red Hat family</td><td>CentOS, RHEL, Fedora, Rocky</td><td><code>yum</code> / <code>dnf</code></td><td><code>firewall-cmd</code></td></tr>
+  </table></div>
+
+  <h3><span class="dot"></span>Folders you'll meet</h3>
+  <p>Linux keeps everything in one big tree that starts at <code>/</code>. You only need to know a few branches for security work:</p>
+  <div class="tbl"><table>
+    <tr><th>Folder</th><th>What lives there</th></tr>
+    <tr><td><code>/etc</code></td><td>Settings files for the whole system (plain text you can edit)</td></tr>
+    <tr><td><code>/var/log</code></td><td>Logs: the server's diary of what happened</td></tr>
+    <tr><td><code>/home/yourname</code></td><td>Your personal folder. <code>~</code> is a shortcut for it</td></tr>
+    <tr><td><code>/root</code></td><td>The administrator's personal folder (not the same as <code>/</code>)</td></tr>
+    <tr><td><code>/tmp</code></td><td>Temporary files, often wiped on restart</td></tr>
+  </table></div>
+
+  <h3><span class="dot"></span>Editing a settings file</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Opens a file in <b>nano</b>, a simple text editor that runs inside the terminal.</p>
+    <div class="code"><pre><code>sudo nano /etc/ssh/sshd_config</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>nano</dt><dd>the editor</dd><dt>/etc/ssh/sshd_config</dt><dd>the file to open (here: SSH's settings)</dd></dl>
+    <p class="result"><b>Inside nano:</b> move with the arrow keys and type normally. Press <kbd>Ctrl</kbd>+<kbd>O</kbd> then <kbd>Enter</kbd> to save, and <kbd>Ctrl</kbd>+<kbd>X</kbd> to exit. A line starting with <code>#</code> is switched off; delete the <code>#</code> to switch it on.</p>
+  </div>
+
+  <div class="note careful"><span class="k">The golden safety rule</span><p>When you change how people log in (SSH settings, the firewall), <b>keep your current terminal window open</b> and test from a <b>second</b> window. If you made a mistake, the first window is still connected and you can fix it. Otherwise you can lock yourself out of your own server.</p></div>
+</section>
+
+<!-- ============ 01 WHY ============ -->
+<section class="chapter" id="why" style="--hue:var(--c1)">
+  <div class="ch-head"><div class="ch-num">01</div><div class="ch-label">The threat</div><h2>Why anyone would attack your small server</h2></div>
+  <div class="ch-bar"></div>
+  <p><b>Nobody picks you. Robots do.</b> Automated programs ("bots") knock on every address on the internet, all day. A tool called ZMap can scan every public internet address in the world in under an hour. Your server is simply the next number on its list.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=22">StackMonsters · 0:22</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=53">Diego · 0:53</a></div>
+  <p>Bots don't want your files. They want <b>the machine itself</b>. If one gets in, it usually does one of three things:</p>
+  <ul>
+    <li><b>Mines cryptocurrency</b> on your processor for someone else.</li>
+    <li><b>Joins a DDoS army</b>, flooding other websites with fake traffic.</li>
+    <li><b>Scans for more victims</b> from your server.</li>
+  </ul>
+  <p>It usually also leaves a <b>backdoor</b>: a hidden way back in that keeps working even after you change your password.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/43HCErNgnOM?t=125">Diego · 2:05</a></div>
+
+  <h3><span class="dot"></span>Security comes in layers</h3>
+  <p>No single trick makes a server safe. Instead you add layers, like the walls of a castle. Every layer is one more thing a bot must get through, and most bots give up and move to the next address.</p>
+  <figure class="layers" aria-label="Seven layers of defence, with monitoring watching all of them">
+    <div class="lstack">
+      <div class="incoming">Bots scanning every public IP</div>
+      <a class="layer" href="#ports" style="--hue:var(--c4)"><span class="ln">1</span><span class="lt"><b>Hide it</b><span>no public IP; reach it through Tailscale or a VPN</span></span><em>ch. 04</em></a>
+      <a class="layer" href="#firewall" style="--hue:var(--c5)"><span class="ln">2</span><span class="lt"><b>Firewall</b><span>block everything coming in, allow SSH; close unused doors</span></span><em>ch. 05</em></a>
+      <a class="layer" href="#fail2ban" style="--hue:var(--c6)"><span class="ln">3</span><span class="lt"><b>fail2ban</b><span>bans an address after repeated failed logins</span></span><em>ch. 06</em></a>
+      <a class="layer" href="#ssh" style="--hue:var(--c3)"><span class="ln">4</span><span class="lt"><b>SSH and accounts</b><span>keys only, no root login, your own sudo user, MFA</span></span><em>ch. 02–03</em></a>
+      <a class="layer" href="#updates" style="--hue:var(--c7)"><span class="ln">5</span><span class="lt"><b>Updates and kernel</b><span>automatic security updates, reboots, kernel settings</span></span><em>ch. 07</em></a>
+      <a class="layer" href="#perms" style="--hue:var(--c8)"><span class="ln">6</span><span class="lt"><b>Access control</b><span>owners, permissions, ACLs, SELinux / AppArmor</span></span><em>ch. 08–09</em></a>
+      <a class="layer" href="#gpg" style="--hue:var(--c10)"><span class="ln">7</span><span class="lt"><b>Encryption</b><span>GPG-sealed files and encrypted backups</span></span><em>ch. 10</em></a>
+      <div class="core">Your server, services and data</div>
+    </div>
+    <a class="watcher" href="#watch" style="--hue:var(--c11)">
+      <b>Watching</b>
+      <small>across all seven layers</small>
+      <ul><li>logs: <code>lastb</code>, <code>last</code></li><li>login alerts</li><li>auditd</li><li>AIDE, OSSEC</li><li>ClamAV, maldet</li><li>rkhunter</li><li>Lynis, OpenSCAP</li></ul>
+      <em>ch. 11</em>
+    </a>
+    <figcaption>A bot has to get through all seven layers to reach your data, and the "Watching" column tells you if it tries. Tap any layer to jump to its chapter.</figcaption>
+  </figure>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=331">StackMonsters · 5:31</a></div>
+
+  <h3><span class="dot"></span>See the attacks with your own eyes</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows every <b>failed</b> attempt to log in to your server: who tried, from where, and when.<span class="where">on the server</span></p>
+    <div class="code"><pre><code>sudo lastb</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>sudo</dt><dd>as administrator (the log is private)</dd><dt>lastb</dt><dd>"last bad": the list of failed logins</dd></dl>
+    <p class="result"><b>You'll see:</b> names like <code>root</code>, <code>admin</code>, <code>ubuntu</code>, <code>test</code>, hundreds a day, from addresses all over the world. Those are bots guessing. Press <kbd>q</kbd> if the list keeps scrolling.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=43">StackMonsters · 0:43</a></div>
+  </div>
+  <p>Almost all of them knock on the same door: <b>SSH on port 22</b>, the remote-login service. That's why the first chapters focus on accounts and SSH.</p>
+</section>
+
+<!-- ============ 02 ACCOUNTS ============ -->
+<section class="chapter" id="accounts" style="--hue:var(--c2)">
+  <div class="ch-head"><div class="ch-num">02</div><div class="ch-label">Accounts</div><h2>You, root, and the magic word sudo</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Why you should never work as "root"</li><li>How to make your own admin account</li><li>How sudo decides who's allowed</li><li>Strong passwords and lockouts</li></ul></div>
+
+  <div class="story"><p><b>root</b> is the master key to the whole building. Every Linux server has an account called <code>root</code>, so every bot already knows half of the login. The safe habit is to carry your <b>own</b> key, and borrow the master key for one door at a time with <code>sudo</code>.</p></div>
+  <p>This idea is called the <b>principle of least privilege</b>: every person and every program gets only the access it really needs, and nothing more.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=233">StackMonsters · 3:53</a><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=92">Hindi guide · 1:32</a></div>
+
+  <h3><span class="dot"></span>Step 1 · Create your own user</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Creates a new person account called <code>alice</code>, with a home folder and a password. It asks you to type the password.<span class="where">on the server · Ubuntu</span></p>
+    <div class="code"><pre><code>sudo adduser alice</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>adduser</dt><dd>"add a user"</dd><dt>alice</dt><dd>the new username (use your own name)</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=244">StackMonsters · 4:04</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Step 2 · Give that user admin powers</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Adds <code>alice</code> to the <b>sudo group</b>, the club of people allowed to use <code>sudo</code>.<span class="where">on the server · Ubuntu</span></p>
+    <div class="code"><pre><code>sudo usermod -aG sudo alice</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>usermod</dt><dd>"modify a user"</dd><dt>-a</dt><dd>"append": add to a group <i>without</i> removing her from others. Forgetting this is a classic mistake</dd><dt>-G sudo</dt><dd>the group to add her to</dd><dt>alice</dt><dd>who</dd></dl>
+    <p class="result"><b>On Red Hat / CentOS</b> the admin group is called <code>wheel</code> instead: <code>sudo usermod -aG wheel alice</code>.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=244">StackMonsters · 4:04</a><a class="watch" href="https://youtu.be/52o3LuOvZAU?t=169">Packt sudo · 2:49</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows which groups you belong to, so you can check that it worked.</p>
+    <div class="code"><pre><code>groups</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/52o3LuOvZAU?t=104">Packt sudo · 1:44</a></div>
+  </div>
+  <p>From now on, log in as yourself. Every <code>sudo</code> command is written in a log with <b>your name</b>, so if something breaks, you know who ran what.</p>
+  <div class="note careful"><span class="k">Don't undo it</span><p>Don't type <code>sudo su</code> and then stay logged in as root all day. That throws away the protection you just built.</p></div>
+
+  <h3><span class="dot"></span>How sudo decides who's allowed</h3>
+  <p>The rulebook for <code>sudo</code> lives in the file <code>/etc/sudoers</code>. There's one special way to edit it:</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Opens the sudo rulebook safely. It <b>checks your typing for mistakes before saving</b>, because a broken rulebook could lock every admin out.</p>
+    <div class="code"><pre><code>sudo visudo</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>visudo</dt><dd>"edit sudoers, with a safety check". Never edit the file any other way</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/52o3LuOvZAU?t=327">Packt sudo · 5:27</a></div>
+  </div>
+  <p>Inside it, the line that gives a whole group its power looks like this:</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it means</span>Everyone in the <code>wheel</code> group may run any command, as any user, on any machine. They're asked for their own password.</p>
+    <div class="code"><pre><code>%wheel  ALL=(ALL)  ALL</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>%wheel</dt><dd>the <code>%</code> means "a group", here the wheel group</dd><dt>ALL=</dt><dd>on all machines</dd><dt>(ALL)</dt><dd>acting as any user</dd><dt>ALL</dt><dd>any command</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/52o3LuOvZAU?t=118">Packt sudo · 1:58</a></div>
+  </div>
+  <div class="note careful"><span class="k">Never use NOPASSWD</span><p>You may see <code>NOPASSWD:</code> in that file, which lets sudo run without asking for a password. The course calls it "a definite no-no" for any business, and not recommended even at home.</p><div class="watchrow" style="margin:6px 0 0"><a class="watch" href="https://youtu.be/52o3LuOvZAU?t=145">Packt sudo · 2:25</a></div></div>
+  <p>For networks that mix Ubuntu and Red Hat machines, you can list people by name in the rulebook instead of using a group. A <b>User_Alias</b> is a named list of people:</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it means</span>Creates a team called ADMINS with two people, then gives that team full sudo power.</p>
+    <div class="code"><pre><code>User_Alias  ADMINS = jsmith, mikem
+ADMINS      ALL=(ALL) ALL</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/52o3LuOvZAU?t=231">Packt sudo · 3:51</a><a class="watch" href="https://youtu.be/52o3LuOvZAU?t=279">Packt sudo · 4:39</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Strong passwords, lockouts and a second factor</h3>
+  <ul>
+    <li><b>Password rules</b> (minimum length, mix of characters) are set in the file <code>/etc/security/pwquality.conf</code>.</li>
+    <li><b>Lock an account</b> after too many wrong passwords in a row.</li>
+    <li><b>Multi-factor login (MFA)</b>: a code from an app such as Google Authenticator, on top of the password.</li>
+    <li>All of this runs through <b>PAM</b> (Pluggable Authentication Modules), the part of Linux that handles every login.</li>
+  </ul>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=212">Hindi guide · 3:32</a><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=245">Hindi guide · 4:05</a></div>
+</section>
+
+<!-- ============ 03 SSH ============ -->
+<section class="chapter" id="ssh" style="--hue:var(--c3)">
+  <div class="ch-head"><div class="ch-num">03</div><div class="ch-label">Remote login</div><h2>The front door: SSH</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>What SSH is, and why passwords are the weak spot</li><li>How to log in with a key instead</li><li>How to switch off passwords and root login, safely</li><li>How to check the server really listened</li></ul></div>
+
+  <p><b>SSH</b> (Secure Shell) is how you log in to a server from your own laptop. It's the one door that's open on nearly every server, so it's the door every bot tries.</p>
+  <div class="story"><p>A password is like a <b>combination lock</b>: a bot can keep trying numbers. An <b>SSH key</b> is like a <b>physical key cut just for you</b>. You keep the key (the <i>private key</i>) on your laptop and give the server a matching lock (the <i>public key</i>). When you connect, your laptop proves it holds the key <b>without ever sending it</b>. Guessing it would take longer than the universe has existed.</p></div>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=73">StackMonsters · 1:13</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=154">Diego · 2:34</a></div>
+
+  <h3><span class="dot"></span>Step 1 · Make your key</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Creates your key pair: a private key and a public key, as two files.<span class="where">on your laptop</span></p>
+    <div class="code"><pre><code>ssh-keygen -t ed25519</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>ssh-keygen</dt><dd>"SSH key generator"</dd><dt>-t ed25519</dt><dd>the type of key: a modern, strong one</dd></dl>
+    <p class="result"><b>It asks:</b> where to save (press <kbd>Enter</kbd> for the default), then for a <b>passphrase</b>. <b>Set one.</b> If your laptop is stolen, the key is useless without it.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=88">StackMonsters · 1:28</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Step 2 · Give the server your lock</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Copies your <b>public</b> key onto the server, so the server recognises your laptop from now on.<span class="where">on your laptop</span></p>
+    <div class="code"><pre><code>ssh-copy-id alice@203.0.113.10</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>ssh-copy-id</dt><dd>"copy my SSH identity to a server"</dd><dt>alice</dt><dd>your username on the server</dd><dt>@203.0.113.10</dt><dd>the server's address (use yours)</dd></dl>
+    <p class="result">It asks for your password <b>one last time</b>.</p>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Logs in to the server. With the key in place, it should <b>not</b> ask for a password any more.<span class="where">on your laptop</span></p>
+    <div class="code"><pre><code>ssh alice@203.0.113.10</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+
+  <h3><span class="dot"></span>Step 3 · Switch off passwords and root login</h3>
+  <p>Open SSH's settings file with <code>sudo nano /etc/ssh/sshd_config</code> (see chapter 00). Find these two lines, remove any <code>#</code> in front, and set them to <code>no</code>:</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it means</span>Line 1: nobody can log in with just a password. Line 2: nobody can log in directly as root.</p>
+    <div class="code"><pre><code>PasswordAuthentication no
+PermitRootLogin no</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/43HCErNgnOM?t=173">Diego · 2:53</a><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=118">StackMonsters · 1:58</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Restarts the SSH service so it reads the new settings.<span class="where">on the server</span></p>
+    <div class="code"><pre><code>sudo systemctl restart ssh</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>systemctl</dt><dd>the tool that starts, stops and restarts background services</dd><dt>restart</dt><dd>stop, then start again</dd><dt>ssh</dt><dd>the service's name (on Red Hat it's <code>sshd</code>)</dd></dl>
+  </div>
+  <div class="note careful"><span class="k">Test before you close anything</span><p>Keep this window open. Open a <b>new</b> terminal and log in again with <code>ssh</code>. Only when that works should you close the old one. Only turn off root login after your own sudo user works.</p><div class="watchrow" style="margin:6px 0 0"><a class="watch" href="https://youtu.be/43HCErNgnOM?t=193">Diego · 3:13</a></div></div>
+
+  <h3><span class="dot"></span>Step 4 · Check the server really listened</h3>
+  <p>On many cloud servers, you set <code>PasswordAuthentication no</code>, restart, and passwords <b>still work</b>. That's because a second settings file is quietly overriding yours.</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Asks SSH to print the settings it is <b>actually</b> using after reading every file, and keeps only the two lines we care about.<span class="where">on the server</span></p>
+    <div class="code"><pre><code>sudo sshd -T | grep -i -E 'passwordauthentication|permitrootlogin'</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>sshd -T</dt><dd>"SSH server, test mode": print the final settings</dd><dt>|</dt><dd>a "pipe": pass the output to the next command</dd><dt>grep</dt><dd>keep only the lines that match a word</dd><dt>-i</dt><dd>ignore upper/lower case</dd><dt>-E '…|…'</dt><dd>match either word</dd></dl>
+    <p class="result"><b>You want to see:</b> <code>passwordauthentication no</code> and <code>permitrootlogin no</code>. If one says <code>yes</code>, look in the folder <code>/etc/ssh/sshd_config.d/</code> for the file overriding it, fix it there, and restart SSH again.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=186">StackMonsters · 3:06</a><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=201">StackMonsters · 3:21</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Tries to log in as root. This time you <b>want</b> it to fail.<span class="where">on your laptop</span></p>
+    <div class="code"><pre><code>ssh root@203.0.113.10</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>You want to see:</b> <code>Permission denied</code>. That's the door locked.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=276">StackMonsters · 4:36</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Does moving SSH off port 22 help?</h3>
+  <p>Only a little. It makes your logs quieter, but <b>it isn't real security</b>: a full scan finds the new port in seconds. Your key is what protects you. If you do move it, remember to open the new port in the firewall (chapter 05).</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=135">StackMonsters · 2:15</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=201">Diego · 3:21</a></div>
+  <p>Extra locks you can add later: allow only named people to use SSH (<code>AllowUsers alice</code> in the same settings file), and give file-transfer-only users a "chroot SFTP" jail so they can't wander the system.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=280">Hindi guide · 4:40</a><a class="watch" href="https://youtu.be/Lz4sclywnxo?t=33">Packt GPG · 0:33</a></div>
+</section>
+
+<!-- ============ 04 PORTS ============ -->
+<section class="chapter" id="ports" style="--hue:var(--c4)">
+  <div class="ch-head"><div class="ch-num">04</div><div class="ch-label">Exposure</div><h2>Closing the doors you don't use</h2></div>
+  <div class="ch-bar"></div>
+  <div class="story"><p>A <b>port</b> is a numbered door on your server. Web pages use door 80 and 443, SSH uses door 22. Any program that is "listening" on a port is an open door, <b>including ones you forgot about</b>, like a test database or a practice app you never stopped.</p></div>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=295">StackMonsters · 4:55</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=212">Diego · 3:32</a></div>
+
+  <h3><span class="dot"></span>Best option: don't be on the street at all</h3>
+  <p>If a server doesn't need to be public, <b>don't give it a public address</b>. No address means nothing for bots to find. You can still reach it from your laptop through a private network such as <b>Tailscale</b> or a <b>VPN</b>.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/43HCErNgnOM?t=35">Diego · 0:35</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=69">Diego · 1:09</a><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=857">Hindi guide · 14:17</a></div>
+
+  <h3><span class="dot"></span>Find every open door</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Lists every program on the server that is waiting for connections, and which door (port) each one is using.<span class="where">on the server</span></p>
+    <div class="code"><pre><code>sudo ss -tulpn</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>ss</dt><dd>"socket statistics": shows network connections</dd><dt>-t</dt><dd>include TCP connections</dd><dt>-u</dt><dd>include UDP connections</dd><dt>-l</dt><dd>only ones that are <b>listening</b> (open doors)</dd><dt>-p</dt><dd>show the program's name</dd><dt>-n</dt><dd>show port numbers, not names</dd></dl>
+    <p class="result"><b>You'll see:</b> a table. Look at the "Local Address:Port" column and the program name at the end. Anything you don't recognise, look up. Anything you don't need, switch off.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=310">StackMonsters · 5:10</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Switch off what you don't need</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Stops a background program <b>right now</b> and stops it starting again when the server reboots.<span class="where">on the server</span></p>
+    <div class="code"><pre><code>sudo systemctl disable --now mysql</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>disable</dt><dd>don't start it automatically at boot</dd><dt>--now</dt><dd>…and stop it immediately too</dd><dt>mysql</dt><dd>the service's name (example)</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=310">StackMonsters · 5:10</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=230">Diego · 3:50</a></div>
+  </div>
+  <p>Also <b>uninstall software you no longer use</b>. Old programs can carry old security holes.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=127">Hindi guide · 2:07</a><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=572">Hindi guide · 9:32</a></div>
+</section>
+
+<!-- ============ 05 FIREWALL ============ -->
+<section class="chapter" id="firewall" style="--hue:var(--c5)">
+  <div class="ch-head"><div class="ch-num">05</div><div class="ch-label">Firewalls</div><h2>The guard at the gate</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>What a firewall is, and the two kinds</li><li>ufw: the easy firewall on Ubuntu</li><li>firewalld: the firewall on Red Hat / CentOS</li><li>iptables: what's underneath, for the curious</li></ul></div>
+
+  <p>A <b>firewall</b> is a guard that checks every piece of network traffic coming in or going out, and lets it through only if it matches a rule. The safest rulebook is: <b>block everything coming in, then allow only what you need</b>.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=88">firewalld (Hindi) · 1:28</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=238">Diego · 3:58</a></div>
+  <ul>
+    <li><b>Software firewalls</b> run on the server itself and protect that one machine (ufw, firewalld, the Windows firewall).</li>
+    <li><b>Hardware firewalls</b> are separate boxes placed between networks, often inside routers.</li>
+  </ul>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=263">firewalld (Hindi) · 4:23</a></div>
+  <div class="note tip"><span class="k">Troubleshooting tip</span><p>When server A can't reach server B, there may be <b>three</b> guards in the way: A's own firewall, a hardware firewall in between, and B's own. Any one of them can block it, so check all three.</p><div class="watchrow" style="margin:6px 0 0"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=320">firewalld (Hindi) · 5:20</a></div></div>
+
+  <h3><span class="dot"></span>On Ubuntu: ufw ("uncomplicated firewall")</h3>
+  <div class="note careful"><span class="k">Order matters</span><p>Allow SSH <b>before</b> you switch the firewall on. Otherwise the firewall blocks your own connection and you're locked out.</p><div class="watchrow" style="margin:6px 0 0"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=358">StackMonsters · 5:58</a></div></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Adds a rule that lets SSH traffic (door 22) in. Do this first.<span class="where">on the server</span></p>
+    <div class="code"><pre><code>sudo ufw allow OpenSSH</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>ufw</dt><dd>the firewall tool</dd><dt>allow</dt><dd>let this in</dd><dt>OpenSSH</dt><dd>a ready-made rule for SSH on port 22. If you moved SSH, write the number instead, e.g. <code>sudo ufw allow 2222/tcp</code></dd></dl>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Switches the firewall on. From now on, incoming traffic is blocked unless a rule allows it.</p>
+    <div class="code"><pre><code>sudo ufw enable</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows the firewall's current rules in detail.</p>
+    <div class="code"><pre><code>sudo ufw status verbose</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>You want to see:</b> <code>Default: deny (incoming)</code>, and OpenSSH as the only thing allowed.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=362">StackMonsters · 6:02</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Later, when you add a website, opens the secure web door (443) too. Add one rule per new service.</p>
+    <div class="code"><pre><code>sudo ufw allow 443/tcp</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/43HCErNgnOM?t=257">Diego · 4:17</a></div>
+  </div>
+
+  <h3><span class="dot"></span>On Red Hat / CentOS: firewalld</h3>
+  <p>Red Hat-family systems use <b>firewalld</b>, controlled with the command <code>firewall-cmd</code>. Every change needs <code>sudo</code>.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=379">firewalld (Hindi) · 6:19</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Checks whether firewalld is installed on this machine.</p>
+    <div class="code"><pre><code>rpm -qa | grep firewalld</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>rpm -qa</dt><dd>list every installed package</dd><dt>| grep firewalld</dt><dd>keep only the line that mentions firewalld</dd></dl>
+    <p class="result">If nothing prints, install it with <code>sudo yum install firewalld</code>.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=464">firewalld (Hindi) · 7:44</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Starts the firewall now, makes it start at every boot, and shows whether it's running.</p>
+    <div class="code"><pre><code>sudo systemctl start firewalld
+sudo systemctl enable firewalld
+sudo systemctl status firewalld</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>start</dt><dd>turn it on now</dd><dt>enable</dt><dd>turn it on automatically every time the server boots</dd><dt>status</dt><dd>look for <code>active (running)</code></dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=523">firewalld (Hindi) · 8:43</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows everything the firewall currently allows.</p>
+    <div class="code"><pre><code>sudo firewall-cmd --list-all</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>You'll see:</b> the active <b>zone</b> (usually <code>public</code>), which network card it covers, and the allowed <b>services</b>, by default <code>cockpit dhcpv6-client ssh</code>. The <code>ssh</code> entry is the only reason you can log in remotely. Remove it and nobody can reach the server from outside.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=698">firewalld (Hindi) · 11:38</a><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=785">firewalld (Hindi) · 13:05</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Lists every ready-made service name firewalld knows. You can only allow services by these names.</p>
+    <div class="code"><pre><code>sudo firewall-cmd --get-services</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=872">firewalld (Hindi) · 14:32</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Lets web traffic in, so a website on this server can be opened in a browser.</p>
+    <div class="code"><pre><code>sudo firewall-cmd --add-service=http</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>--add-service=http</dt><dd>allow the "http" service (web pages on port 80). To close it again: <code>--remove-service=http</code></dd></dl>
+    <p class="result"><b>In the video:</b> the browser shows "can't reach this page". After this one command, a refresh shows the web server's test page.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=1193">firewalld (Hindi) · 19:53</a><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=1337">firewalld (Hindi) · 22:17</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Opens a door by its number instead of by a service name.</p>
+    <div class="code"><pre><code>sudo firewall-cmd --add-port=80/tcp</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>--add-port=80/tcp</dt><dd>port 80, using the TCP protocol (can also be <code>udp</code>). Close with <code>--remove-port=80/tcp</code></dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=1604">firewalld (Hindi) · 26:44</a></div>
+  </div>
+
+  <div class="story"><p><b>Pencil and pen.</b> A normal firewalld rule is written in <b>pencil</b>: it works right away, but vanishes when the firewall reloads. Add <code>--permanent</code> and it's written in <b>pen</b>: saved for good, but it only takes effect after a reload. Pencil is great for testing; pen is for keeping.</p></div>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=1429">firewalld (Hindi) · 23:49</a><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=1514">firewalld (Hindi) · 25:14</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Saves the web rule permanently, then reloads the firewall so the saved rules take effect, then checks.</p>
+    <div class="code"><pre><code>sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-all</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>--permanent</dt><dd>save it, so it survives reloads and reboots</dd><dt>--reload</dt><dd>throw away pencil rules and apply the saved ones</dd></dl>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Blocks one specific address from reaching your server at all.</p>
+    <div class="code"><pre><code>sudo firewall-cmd --add-rich-rule='rule family="ipv4" source address="192.168.1.50" reject'</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>--add-rich-rule</dt><dd>a "rich rule": a detailed custom rule</dd><dt>family="ipv4"</dt><dd>for normal internet addresses</dd><dt>source address="…"</dt><dd>traffic coming <b>from</b> this address</dd><dt>reject</dt><dd>refuse it</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=1729">firewalld (Hindi) · 28:49</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Stops <b>your server</b> from contacting a particular website. First look up the site's address, then block traffic going out to it.</p>
+    <div class="code"><pre><code>host facebook.com
+sudo firewall-cmd --direct --add-rule ipv4 filter OUTPUT 0 -d 157.240.x.x -j DROP</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>host facebook.com</dt><dd>look up the site's address</dd><dt>--direct</dt><dd>write a low-level rule directly</dd><dt>OUTPUT</dt><dd>traffic <b>leaving</b> the server</dd><dt>-d 157.240.x.x</dt><dd>going <b>to</b> this address (put the real one)</dd><dt>-j DROP</dt><dd>silently throw it away</dd></dl>
+    <p class="result"><b>Result in the video:</b> <code>ping facebook.com</code> now says <code>Operation not permitted</code>.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=1935">firewalld (Hindi) · 32:15</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Makes the server stop answering <b>ping</b>, the "are you there?" test, so it's harder to spot.</p>
+    <div class="code"><pre><code>sudo firewall-cmd --add-icmp-block-inversion</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>Result in the video:</b> pings from a Windows PC change from replies with 0% loss to <code>Destination host unreachable</code>.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/bR8SAS60QnY?t=2098">firewalld (Hindi) · 34:58</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Underneath it all: iptables (for the curious)</h3>
+  <p>ufw and firewalld are friendly front ends. Underneath sits <b>iptables</b>, which organises rules into <b>tables</b> and <b>chains</b>. The one you use is the <b>filter</b> table, with three chains: <code>INPUT</code> (coming in), <code>OUTPUT</code> (going out) and <code>FORWARD</code> (passing through).</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/YZPF4TDRXuw?t=56">Packt iptables · 0:56</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Builds a basic "SSH only" firewall in four rules, then shows them.</p>
+    <div class="code"><pre><code>sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport ssh -j ACCEPT
+sudo iptables -A INPUT -j DROP
+sudo iptables -I INPUT 1 -i lo -j ACCEPT
+sudo iptables -L -v</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>Rule 1</dt><dd>let in <b>replies</b> to things this server asked for (like a web page it downloaded)</dd><dt>Rule 2</dt><dd>let in new SSH connections on port 22</dd><dt>Rule 3</dt><dd>drop <b>everything else</b>. It must come last, or later "allow" rules never get a chance</dd><dt>Rule 4</dt><dd>insert at position 1: always allow the server to talk to itself (<code>lo</code>, "loopback")</dd><dt>-L -v</dt><dd>list the rules in detail</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/YZPF4TDRXuw?t=161">Packt iptables · 2:41</a><a class="watch" href="https://youtu.be/YZPF4TDRXuw?t=380">Packt iptables · 6:20</a></div>
+  </div>
+  <ul>
+    <li><b>DROP or REJECT?</b> DROP ignores silently; REJECT tells the sender "no". Prefer DROP, because it gives attackers less information. <a class="watch" href="https://youtu.be/YZPF4TDRXuw?t=332">Packt iptables · 5:32</a></li>
+    <li><b>Rules vanish at reboot</b> unless you save them. On Ubuntu, <code>sudo apt install iptables-persistent</code> and answer "Yes" twice. <a class="watch" href="https://youtu.be/YZPF4TDRXuw?t=441">Packt iptables · 7:21</a></li>
+  </ul>
+</section>
+
+<!-- ============ 06 FAIL2BAN ============ -->
+<section class="chapter" id="fail2ban" style="--hue:var(--c6)">
+  <div class="ch-head"><div class="ch-num">06</div><div class="ch-label">Brute-force defence</div><h2>The bouncer: fail2ban</h2></div>
+  <div class="ch-bar"></div>
+  <div class="story"><p>Remember the hundreds of failed logins from chapter 01? <b>fail2ban is a bouncer</b> who reads the guest list. After someone fails to get in a few times, the bouncer bans them at the gate (the firewall) for a while. A bot that used to get unlimited guesses now gets five.</p></div>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=424">StackMonsters · 7:04</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=331">Diego · 5:31</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Installs fail2ban. Its default settings already protect SSH.<span class="where">on the server · Ubuntu</span></p>
+    <div class="code"><pre><code>sudo apt install fail2ban</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows which addresses fail2ban is currently banning from SSH.</p>
+    <div class="code"><pre><code>sudo fail2ban-client status sshd</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>fail2ban-client</dt><dd>the tool for talking to fail2ban</dd><dt>status sshd</dt><dd>report on the SSH "jail"</dd></dl>
+    <p class="result">On a public server, this list fills up quickly.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=442">StackMonsters · 7:22</a></div>
+  </div>
+  <p><b>Defaults:</b> 5 failed tries means a 10-minute ban. You can make it stricter, for example 3 tries and a 1-hour ban, in the file <code>/etc/fail2ban/jail.local</code>:</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it means</span>For SSH: ban after 3 failures, for 1 hour.</p>
+    <div class="code"><pre><code>[sshd]
+enabled  = true
+maxretry = 3
+bantime  = 1h</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/43HCErNgnOM?t=353">Diego · 5:53</a></div>
+  </div>
+</section>
+
+<!-- ============ 07 UPDATES ============ -->
+<section class="chapter" id="updates" style="--hue:var(--c7)">
+  <div class="ch-head"><div class="ch-num">07</div><div class="ch-label">Patching</div><h2>Fresh locks: keeping software updated</h2></div>
+  <div class="ch-bar"></div>
+  <p><b>Most attacks don't use clever new tricks. They use holes that were fixed months ago, on servers that never got updated.</b> Diego points out that more than 100,000 security holes were published in 2026 alone, over double 2025.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=388">StackMonsters · 6:28</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=290">Diego · 4:50</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>First refreshes the list of available updates, then installs them all.<span class="where">on the server · Ubuntu</span></p>
+    <div class="code"><pre><code>sudo apt update && sudo apt upgrade</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>apt update</dt><dd>check what's new (downloads the list only)</dd><dt>&amp;&amp;</dt><dd>"and then, if that worked…"</dd><dt>apt upgrade</dt><dd>install the new versions</dd></dl>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Installs a helper that applies security updates automatically every day, so your server patches itself overnight.</p>
+    <div class="code"><pre><code>sudo apt install unattended-upgrades</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result">Perfect for personal servers. In big companies, updates are usually tested first and then rolled out gradually.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/43HCErNgnOM?t=309">Diego · 5:09</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=321">Diego · 5:21</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Checks whether the server needs a restart to finish an update. Updates to the <b>kernel</b> (the core of Linux) only take effect after a reboot.</p>
+    <div class="code"><pre><code>ls /var/run/reboot-required</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>If the file exists</b>, you're still running the old, vulnerable core. Restart with <code>sudo reboot</code>. <b>If it says "No such file"</b>, no restart is needed.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=410">StackMonsters · 6:50</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Deeper hardening (when you're ready)</h3>
+  <ul>
+    <li><b>Kernel settings</b> in <code>/etc/sysctl.conf</code> can stop your server acting as a router by accident, ignore tricky redirect messages, and resist floods of fake connection requests. Apply with <code>sudo sysctl -p</code>. <a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=643">Hindi guide · 10:43</a></li>
+    <li><b>Separate disk partitions</b> for different jobs, and mount options like <code>noexec</code> (don't run programs from here) on folders anyone can write to. <a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=470">Hindi guide · 7:50</a></li>
+    <li><b>A password on the boot menu (GRUB)</b>, so nobody can change how the server starts. <a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=891">Hindi guide · 14:51</a></li>
+    <li><b>Physical security:</b> locked cabinets, controlled entry, blocked USB ports. Someone standing at the machine can get around most software. <a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=791">Hindi guide · 13:11</a></li>
+    <li><b>Backups</b> that are encrypted, kept somewhere else, and test-restored now and then. <a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=756">Hindi guide · 12:36</a></li>
+  </ul>
+</section>
+
+<!-- ============ 08 PERMISSIONS ============ -->
+<section class="chapter" id="perms" style="--hue:var(--c8)">
+  <div class="ch-head"><div class="ch-num">08</div><div class="ch-label">Files</div><h2>Who can open which file</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>How to read a file's permissions</li><li>Changing a file's owner with chown</li><li>Giving one person their own access with ACLs</li></ul></div>
+  <p>Every file has an <b>owner</b> (a user), a <b>group</b>, and <b>permissions</b> saying who may read, change or run it. Keeping files safe is just: the right owner, and permissions that let in only the right people.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/4lFVPwaen9I?t=32">Packt chown · 0:32</a></div>
+
+  <h3><span class="dot"></span>Reading permissions</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows a file's permissions, owner and group.</p>
+    <div class="code"><pre><code>ls -l report.txt</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>You'll see something like</b> <code>-rw-r----- 1 alice accounting … report.txt</code>. Read the letters in three groups of three: <b>owner</b> <code>rw-</code> (read, write), <b>group</b> <code>r--</code> (read only), <b>everyone else</b> <code>---</code> (nothing). <code>r</code> = read, <code>w</code> = write/change, <code>x</code> = run, <code>-</code> = not allowed.</p>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Sets a file so <b>only its owner</b> can read and change it. Nobody else gets anything.</p>
+    <div class="code"><pre><code>chmod 600 report.txt</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>chmod</dt><dd>"change mode": change permissions</dd><dt>600</dt><dd>shorthand: 6 = read+write for the owner, 0 for the group, 0 for everyone else</dd></dl>
+  </div>
+  <p>Take special care with <code>/etc/shadow</code>, which stores everyone's (scrambled) passwords and must stay readable only by root. The <b>umask</b> setting decides the default permissions of every new file.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=595">Hindi guide · 9:55</a></div>
+
+  <h3><span class="dot"></span>Changing the owner: chown</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Makes Maggie the owner of a file, and puts it in Maggie's group.</p>
+    <div class="code"><pre><code>sudo chown maggie:maggie perm_demo.txt</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>chown</dt><dd>"change owner" (needs sudo)</dd><dt>maggie</dt><dd>before the colon: the new <b>user</b></dd><dt>:maggie</dt><dd>after the colon: the new <b>group</b></dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/4lFVPwaen9I?t=80">Packt chown · 1:20</a></div>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>You type</th><th>What changes</th></tr>
+    <tr><td><code>sudo chown maggie file</code></td><td>Only the user</td></tr>
+    <tr><td><code>sudo chown :accounting file</code></td><td>Only the group (note the colon in front)</td></tr>
+    <tr><td><code>sudo chown maggie: file</code></td><td>User, and the group becomes Maggie's own</td></tr>
+    <tr><td><code>sudo chown -R :accounting folder</code></td><td>The folder <b>and everything inside it</b> (<code>-R</code> = recursive)</td></tr>
+  </table></div>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/4lFVPwaen9I?t=130">Packt chown · 2:10</a><a class="watch" href="https://youtu.be/4lFVPwaen9I?t=155">Packt chown · 2:35</a></div>
+
+  <h3><span class="dot"></span>One person, their own access: ACLs</h3>
+  <p>Normal permissions are coarse: one owner, one group, everyone else. An <b>access control list (ACL)</b> lets you add exceptions, like "Maggie may read this, and Frank may read and change it".</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows a file's normal permissions plus any ACL exceptions.</p>
+    <div class="code"><pre><code>getfacl acl_demo.txt</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/-tvCCHj_ifg?t=81">Packt ACL · 1:21</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>First closes the file to everyone but the owner, then gives Maggie read access, Frank read and write, and the accounting group read.</p>
+    <div class="code"><pre><code>chmod 600 acl_demo.txt
+setfacl -m u:maggie:r acl_demo.txt
+setfacl -m u:frank:rw acl_demo.txt
+setfacl -m g:accounting:r acl_demo.txt</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>setfacl</dt><dd>"set file ACL"</dd><dt>-m</dt><dd>modify (add or change an entry)</dd><dt>u:maggie:r</dt><dd><b>u</b>ser maggie gets <b>r</b>ead</dd><dt>g:accounting:r</dt><dd><b>g</b>roup accounting gets read</dd></dl>
+    <p class="result"><b>Afterwards</b>, <code>ls -l</code> shows a <code>+</code> after the permissions. That plus sign means "this file has an ACL".</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/-tvCCHj_ifg?t=128">Packt ACL · 2:08</a><a class="watch" href="https://youtu.be/-tvCCHj_ifg?t=152">Packt ACL · 2:32</a></div>
+  </div>
+</section>
+
+<!-- ============ 09 SELINUX ============ -->
+<section class="chapter" id="selinux" style="--hue:var(--c9)">
+  <div class="ch-head"><div class="ch-num">09</div><div class="ch-label">Mandatory access control</div><h2>The extra referee: SELinux and AppArmor</h2></div>
+  <div class="ch-bar"></div>
+  <div class="story"><p>Normal permissions are like house keys: whoever holds the key can open the door. <b>SELinux is a referee</b> who stands inside and has their own rulebook. Even if a burglar steals a key, the referee stops them doing anything the rulebook doesn't allow.</p></div>
+  <p><b>SELinux</b> was first built by the US National Security Agency. It comes switched on in Red Hat-family systems. Ubuntu uses a similar referee called <b>AppArmor</b>.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/uqkJTFed5ws?t=58">Packt SELinux · 0:58</a></div>
+  <ul>
+    <li>When the famous <b>Shellshock</b> bug hit, attackers could still get into SELinux machines, but SELinux stopped their attacks from working. <a class="watch" href="https://youtu.be/uqkJTFed5ws?t=130">Packt SELinux · 2:10</a></li>
+    <li>It stops file-sharing and web programs from reading people's home folders unless you allow it. <a class="watch" href="https://youtu.be/uqkJTFed5ws?t=153">Packt SELinux · 2:33</a></li>
+    <li>It can block web scripts you don't need, and it hardens servers that run Docker containers. <a class="watch" href="https://youtu.be/uqkJTFed5ws?t=176">Packt SELinux · 2:56</a></li>
+  </ul>
+  <div class="note careful"><span class="k">Don't switch it off</span><p>Many online tutorials tell you to disable SELinux as step one. The course says it no longer deserves its "too hard" reputation. Leave it on.</p><div class="watchrow" style="margin:6px 0 0"><a class="watch" href="https://youtu.be/uqkJTFed5ws?t=220">Packt SELinux · 3:40</a></div></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Tells you whether the SELinux referee is on.<span class="where">Red Hat / CentOS</span></p>
+    <div class="code"><pre><code>getenforce</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>You want:</b> <code>Enforcing</code> (on and blocking). <code>Permissive</code> means it only warns; <code>Disabled</code> means off.</p>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows whether the AppArmor referee is on, and which programs it's watching.<span class="where">Ubuntu</span></p>
+    <div class="code"><pre><code>sudo aa-status</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+</section>
+
+<!-- ============ 10 GPG ============ -->
+<section class="chapter" id="gpg" style="--hue:var(--c10)">
+  <div class="ch-head"><div class="ch-num">10</div><div class="ch-label">Encryption</div><h2>Sealed envelopes: encrypting files</h2></div>
+  <div class="ch-bar"></div>
+  <p><b>Encryption</b> scrambles a file so that only someone with the right key or passphrase can read it. <b>GPG</b> (GNU Privacy Guard) is the standard tool for this on Linux.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/Lz4sclywnxo?t=58">Packt GPG · 0:58</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Creates your personal GPG key pair. It walks you through a few questions.</p>
+    <div class="code"><pre><code>gpg --full-generate-key</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>Answers used in the video:</b> key type <code>1</code> (RSA and RSA), size <code>2048</code> bits or more (smaller is now considered weak), expiry <code>0</code> (never), then your name and email, then a strong passphrase. It can take a while; doing other work on the machine speeds it up.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/Lz4sclywnxo?t=82">Packt GPG · 1:22</a><a class="watch" href="https://youtu.be/Lz4sclywnxo?t=155">Packt GPG · 2:35</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Seals a file with a passphrase. It creates a new scrambled copy ending in <code>.gpg</code>.</p>
+    <div class="code"><pre><code>gpg -c secret.txt</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>-c</dt><dd>"symmetric": lock it with a passphrase you choose for this file</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/Lz4sclywnxo?t=202">Packt GPG · 3:22</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Destroys the original, unscrambled file properly. GPG leaves the original behind, and normal deleting can leave traces on the disk.</p>
+    <div class="code"><pre><code>shred -u -z secret.txt</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>shred</dt><dd>overwrite the file's contents</dd><dt>-u</dt><dd>then delete it</dd><dt>-z</dt><dd>finish by overwriting with zeros</dd></dl>
+    <p class="result">It prints nothing. Check with <code>ls -l</code> that only the <code>.gpg</code> copy is left.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/Lz4sclywnxo?t=226">Packt GPG · 3:46</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Opens the sealed envelope and shows the original contents.</p>
+    <div class="code"><pre><code>gpg -d secret.txt.gpg</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>-d</dt><dd>decrypt</dd></dl>
+    <p class="result">Anyone else who opens the <code>.gpg</code> file sees only gibberish. A warning that the message "was not integrity protected" means you didn't <b>sign</b> it. Signing proves you made it and that nobody changed it.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/Lz4sclywnxo?t=317">Packt GPG · 5:17</a><a class="watch" href="https://youtu.be/Lz4sclywnxo?t=364">Packt GPG · 6:04</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Packs up your whole home folder, compresses it, and seals it into one encrypted backup file. The second line restores it.</p>
+    <div class="code"><pre><code>tar cJvf - ~ | gpg -c > /backup/home.tar.xz.gpg
+gpg -d /backup/home.tar.xz.gpg | tar xJvf - -C /backup</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>tar cJvf - ~</dt><dd><b>c</b>reate an archive of your home folder (<code>~</code>), compressed (<b>J</b>), showing progress (<b>v</b>)</dd><dt>| gpg -c</dt><dd>pass it straight into GPG to be sealed</dd><dt>&gt; /backup/…</dt><dd>save the result to this file</dd><dt>tar xJvf</dt><dd>e<b>x</b>tract (unpack) it again</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/Lz4sclywnxo?t=388">Packt GPG · 6:28</a></div>
+  </div>
+</section>
+
+<!-- ============ 11 WATCHING ============ -->
+<section class="chapter" id="watch" style="--hue:var(--c11)">
+  <div class="ch-head"><div class="ch-num">11</div><div class="ch-label">Monitoring</div><h2>Security cameras and check-ups</h2></div>
+  <div class="ch-bar"></div>
+  <p>However well you lock up, assume something could still go wrong, and make sure you'd <b>notice</b>. You can't stare at a server all day, so let logs, scanners and alerts do the watching.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=313">Hindi guide · 5:13</a></div>
+
+  <h3><span class="dot"></span>The 30-second weekly check</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Line 1 shows who fail2ban has banned. Line 2 shows everyone who <b>successfully</b> logged in.</p>
+    <div class="code"><pre><code>sudo fail2ban-client status sshd
+last</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>If every login on the list is you, you're good.</b></p>
+    <div class="foot"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=513">StackMonsters · 8:33</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows the login diary live as new lines arrive. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop.</p>
+    <div class="code"><pre><code>sudo tail -f /var/log/auth.log</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>tail</dt><dd>show the end of a file</dd><dt>-f</dt><dd>"follow": keep showing new lines</dd><dt>/var/log/auth.log</dt><dd>Ubuntu's login log (on Red Hat: <code>/var/log/secure</code>)</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=348">Hindi guide · 5:48</a></div>
+  </div>
+  <p><b>Even better: get an alert.</b> Diego wrote a small free tool, <b>Gatewatch</b>, that sends a Slack message for every SSH login and every attempt, so he never has to check by hand.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/43HCErNgnOM?t=366">Diego · 6:06</a></div>
+
+  <h3><span class="dot"></span>Virus and rootkit scanners</h3>
+  <p>Viruses rarely target Linux itself, but <b>if Windows computers store files on your server, scan it</b>. A <b>rootkit</b> is hidden malware that keeps a secret way in.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/t9F3hcleyis?t=218">Packt overview · 3:38</a><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=722">Hindi guide · 12:02</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Installs ClamAV, a free antivirus scanner, plus wget, a download tool used in the next step.<span class="where">Ubuntu</span></p>
+    <div class="code"><pre><code>sudo apt install clamav wget</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/ppXmxF_fXGg?t=61">Packt ClamAV · 1:01</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Downloads and installs <b>maldet</b> (Linux Malware Detect), which watches folders and quarantines anything suspicious. The installer also fetches the latest virus signatures.</p>
+    <div class="code"><pre><code>sudo su -
+wget http://www.rfxn.com/downloads/maldetect-current.tar.gz
+tar xzvf maldetect-current.tar.gz
+cd maldetect-*/ && ./install.sh
+exit</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>sudo su -</dt><dd>become root for this install only. It's one of the rare times the course says to, so the files end up owned by root</dd><dt>wget …</dt><dd>download the installer</dd><dt>tar xzvf</dt><dd>unpack it</dd><dt>./install.sh</dt><dd>run the installer</dd><dt>exit</dt><dd>stop being root</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/ppXmxF_fXGg?t=89">Packt ClamAV · 1:29</a><a class="watch" href="https://youtu.be/ppXmxF_fXGg?t=136">Packt ClamAV · 2:16</a></div>
+  </div>
+  <p>maldet <b>won't start until you tell it which folders to watch</b>. Put one folder per line in <code>/usr/local/maldetect/monitor_paths</code> (for example <code>/home</code> and <code>/root</code>), then start it with <code>sudo systemctl start maldet</code>. In <code>/usr/local/maldetect/conf.maldet</code>, turn on email alerts and set <code>quarantine_hits="1"</code> so suspicious files are moved away.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/ppXmxF_fXGg?t=183">Packt ClamAV · 3:03</a><a class="watch" href="https://youtu.be/ppXmxF_fXGg?t=229">Packt ClamAV · 3:49</a><a class="watch" href="https://youtu.be/ppXmxF_fXGg?t=254">Packt ClamAV · 4:14</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Installs two rootkit hunters and runs a check with each.</p>
+    <div class="code"><pre><code>sudo apt install rkhunter chkrootkit
+sudo rkhunter --check
+sudo chkrootkit</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+
+  <h3><span class="dot"></span>More cameras (for later)</h3>
+  <div class="tbl"><table>
+    <tr><th>Tool</th><th>What it watches</th><th>Watch</th></tr>
+    <tr><td><b>auditd</b></td><td>Records who touched sensitive files. It doesn't stop a break-in, but it tells you it happened. Logs in <code>/var/log/audit/</code></td><td><a class="watch" href="https://youtu.be/t9F3hcleyis?t=218">3:38</a></td></tr>
+    <tr><td><b>AIDE</b></td><td>Takes a "photo" of important files and alerts you when any of them change</td><td><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=381">6:21</a></td></tr>
+    <tr><td><b>OSSEC, IDS/IPS</b></td><td>Intrusion detection: watch the machine and the network for attacks</td><td><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=925">15:25</a></td></tr>
+    <tr><td><b>Lynis, OpenSCAP</b></td><td>Give your server a security "health score" with suggestions</td><td><a class="watch" href="https://youtu.be/d2hCS6T1z3k?t=533">8:53</a></td></tr>
+  </table></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Installs Lynis and runs a full security check-up with a list of suggestions. A great "how am I doing?" test after reading this book.</p>
+    <div class="code"><pre><code>sudo apt install lynis && sudo lynis audit system</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+</section>
+
+<!-- ============ 12 CHECKLIST ============ -->
+<section class="chapter" id="checklist" style="--hue:var(--c12)">
+  <div class="ch-head"><div class="ch-num">12</div><div class="ch-label">Put it together</div><h2>Your checklist</h2></div>
+  <div class="ch-bar"></div>
+  <p>Tick each step as you finish it. Your ticks are saved in this browser.</p>
+  <p class="progress" id="prog" aria-live="polite"></p>
+  <ul class="check" id="checks">
+    <li><label><input type="checkbox" id="k1"><span><b>Your own user</b> with sudo; stop using root (ch. 02)</span></label></li>
+    <li><label><input type="checkbox" id="k2"><span><b>SSH key</b> made, with a passphrase, and copied to the server (ch. 03)</span></label></li>
+    <li><label><input type="checkbox" id="k3"><span><b>Passwords and root login off</b>, confirmed with <code>sshd -T</code> (ch. 03)</span></label></li>
+    <li><label><input type="checkbox" id="k4"><span><b>Unused services switched off</b> after checking <code>ss -tulpn</code> (ch. 04)</span></label></li>
+    <li><label><input type="checkbox" id="k5"><span><b>Firewall on</b>, with SSH allowed first (ch. 05)</span></label></li>
+    <li><label><input type="checkbox" id="k6"><span><b>fail2ban</b> installed (ch. 06)</span></label></li>
+    <li><label><input type="checkbox" id="k7"><span><b>Automatic security updates</b> on; reboot when needed (ch. 07)</span></label></li>
+    <li><label><input type="checkbox" id="k8"><span><b>Private files</b> locked with <code>chmod 600</code> or ACLs (ch. 08)</span></label></li>
+    <li><label><input type="checkbox" id="k9"><span><b>SELinux or AppArmor</b> left on (ch. 09)</span></label></li>
+    <li><label><input type="checkbox" id="k10"><span><b>Encrypted backups</b>, tested (ch. 07, 10)</span></label></li>
+    <li><label><input type="checkbox" id="k11"><span><b>Weekly 30-second check</b> in your calendar (ch. 11)</span></label></li>
+  </ul>
+  <h3><span class="dot"></span>What a bot sees now</h3>
+  <ol>
+    <li>It scans your doors. Everything except SSH is closed, and the firewall doesn't even answer.</li>
+    <li>It tries to log in as <code>root</code>. Refused.</li>
+    <li>It tries <code>admin</code> with password <code>123</code>. Refused before the password even matters, because passwords are off.</li>
+    <li>After a few failures, fail2ban bans it. Every packet it sends dies at the gate.</li>
+    <li>Meanwhile you log in instantly with your key, and next month's security fix installs itself overnight.</li>
+  </ol>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=465">StackMonsters · 7:45</a><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=531">StackMonsters · 8:51</a></div>
+  <p>None of this is advanced, but together it turns your server <b>from an easy target into a waste of a bot's time</b>. Bots don't waste time; they move on. When you run many servers, tools like <b>Ansible</b> can apply all of these steps automatically to every new one.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/KRvOByHf5jU?t=549">StackMonsters · 9:09</a><a class="watch" href="https://youtu.be/43HCErNgnOM?t=394">Diego · 6:34</a></div>
+</section>
+
+<!-- ============ A VIDEOS ============ -->
+<section class="chapter" id="videos" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">A</div><div class="ch-label">Appendix</div><h2>The videos, one by one</h2></div>
+  <div class="ch-bar"></div>
+  <p>Here is every source video: what it's about, the key takeaways, and a full timeline. Tap any time to open the video at that exact moment.</p>
+  <div class="vtools"><button type="button" class="vtoggle" id="vtoggle">Collapse all</button><span>12 videos · about 2 hours in total</span></div>
+  <div class="vids">
+
+<details class="vdet" open style="--hue:var(--c1)">
+<summary><span class="vnum">1</span><span class="vtitle"><b>Linux Server Security For Complete Beginners (In 9 Minutes)</b><small>StackMonsters · 9:41 · English</small></span></summary>
+<div class="vbody">
+<p>Five changes that stop almost every real attack on a server. It follows one bot from its first scan to being shut out, then replays the same attack on the hardened server.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>Use SSH keys instead of passwords, then turn password login off.</li><li>Block root login and confirm it with <code>sshd -T</code>, because another config file may override yours.</li><li>Run a firewall that blocks everything you didn't open, allowing SSH first.</li><li>Turn on automatic updates, and reboot for kernel updates.</li><li>Use fail2ban for anyone who keeps knocking. Check bans and <code>last</code> weekly.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=0">0:00</a></td><td>Your server is already a target</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=22">0:22</a></td><td>Who attacks you: bots; ZMap scans every IPv4 address in under an hour</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=43">0:43</a></td><td>Real attack logs with <code>sudo lastb</code></td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=61">1:01</a></td><td>Every attack hits the same door: SSH on port 22</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=73">1:13</a></td><td>How SSH keys work</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=88">1:28</a></td><td><code>ssh-keygen -t ed25519</code>, <code>ssh-copy-id</code>, set a passphrase</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=118">1:58</a></td><td>Turn off password login; keep a session open while testing</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=135">2:15</a></td><td>Changing the SSH port: quieter logs, not security</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=186">3:06</a></td><td>Another config file can override your setting</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=201">3:21</a></td><td><code>sudo sshd -T</code> shows what SSH is really running</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=233">3:53</a></td><td>Why root login is dangerous</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=244">4:04</a></td><td>Create a normal sudo user; don't <code>sudo su</code> all day</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=276">4:36</a></td><td><code>PermitRootLogin no</code>, verify, test as root</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=295">4:55</a></td><td>Every open port is a door</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=310">5:10</a></td><td><code>ss -tulpn</code>; <code>systemctl disable --now</code></td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=331">5:31</a></td><td>Security comes in layers</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=341">5:41</a></td><td>Layer 1: ufw, deny incoming by default</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=358">5:58</a></td><td>Allow OpenSSH before <code>ufw enable</code>; <code>ufw status verbose</code></td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=388">6:28</a></td><td>Layer 2: <code>apt upgrade</code> plus unattended-upgrades</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=410">6:50</a></td><td>Kernel updates need a reboot (<code>/var/run/reboot-required</code>)</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=424">7:04</a></td><td>Layer 3: fail2ban (5 tries, 10-minute ban)</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=465">7:45</a></td><td>Replaying the attack on the secured server</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=513">8:33</a></td><td>Weekly 30-second check: fail2ban bans plus <code>last</code></td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=531">8:51</a></td><td>Recap of the five changes</td></tr>
+<tr><td><a href="https://youtu.be/KRvOByHf5jU?t=549">9:09</a></td><td>Why bots will skip your server</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c3)">
+<summary><span class="vnum">2</span><span class="vtitle"><b>Secure Your Linux Server Before It's Too Late</b><small>Tech With Diego · 7:28 · English</small></span></summary>
+<div class="vbody">
+<p>A senior DevOps engineer walks through five common security mistakes he sees in production, with the fix for each. He ends by automating every fix for new servers.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>No public IP if you don't need one; use Tailscale to reach private servers.</li><li>Use SSH keys, turn off passwords and root login, and test from a new terminal before closing the old one.</li><li>Close unused ports, and whitelist with a firewall, allowing SSH first.</li><li>Install unattended-upgrades. In production, test updates and then roll them out.</li><li>Use fail2ban (stricter: 3 tries, 1 hour) and get login alerts instead of checking by hand.</li><li>Automate all of it with Terraform and Ansible.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=0">0:00</a></td><td>Bots find every server in minutes; five mistakes ahead</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=35">0:35</a></td><td>Mistake 1: a public IP you don't need</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=53">0:53</a></td><td>ZMap scans every public IPv4 address in under 45 minutes</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=69">1:09</a></td><td>Tailscale: reach private servers without exposing them</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=102">1:42</a></td><td>Mistake 2: SSH with a password; bots brute-force port 22</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=125">2:05</a></td><td>What attackers do once in: coin miners, DDoS bots, scanners, backdoors</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=154">2:34</a></td><td>SSH keys: create the pair and copy it to the server</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=173">2:53</a></td><td><code>PasswordAuthentication no</code>, root login off, restart SSH</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=193">3:13</a></td><td>Test from a new terminal so you don't lock yourself out</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=201">3:21</a></td><td>Changing the SSH port doesn't hide you</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=212">3:32</a></td><td>Mistake 3: open ports you don't need; <code>ss</code>; <code>systemctl</code></td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=238">3:58</a></td><td>Firewall with a whitelisting approach; allow SSH first</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=290">4:50</a></td><td>Mistake 4: skipping updates; over 100,000 vulnerabilities published in 2026</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=309">5:09</a></td><td>unattended-upgrades; test, then roll out, in production</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=331">5:31</a></td><td>Mistake 5: nobody watching the door; the failed-login log</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=351">5:51</a></td><td>fail2ban: 5 tries / 10 minutes by default, or stricter</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=366">6:06</a></td><td>PAM-based Slack alerts for every login (Gatewatch)</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=394">6:34</a></td><td>Automate every fix: Terraform plus Ansible in CI/CD</td></tr>
+<tr><td><a href="https://youtu.be/43HCErNgnOM?t=424">7:04</a></td><td>Wrap-up</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c7)">
+<summary><span class="vnum">3</span><span class="vtitle"><b>The Ultimate Guide to Linux Hardening</b><small>M Prashant · 16:36 · Hindi</small></span></summary>
+<div class="vbody">
+<p>A high-level, slide-by-slide tour of about 20 hardening areas, from user privileges to physical security. It explains <i>what</i> to do and <i>why</i>, rather than typing commands.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>Least privilege everywhere: limited sudo, and apps never run as root.</li><li>Fewer entry points: remove unused services and software.</li><li>Strong password policy, MFA and account lockout, all through PAM.</li><li>Logging, fail2ban, AIDE and auditd, plus scanners such as Lynis, OpenSCAP and Tiger.</li><li>Kernel hardening with sysctl, separate partitions, and secure mount options.</li><li>Backups (encrypted, stored elsewhere, tested), physical security, a GRUB password, and IDS/IPS.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=0">0:00</a></td><td>What hardening is: removing the weak points attackers use</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=92">1:32</a></td><td>Principle of least privilege; don't run apps as root</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=127">2:07</a></td><td>Limited sudo; disable unused services, remove unused software</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=160">2:40</a></td><td>Keep the system updated</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=212">3:32</a></td><td>Password policy (<code>/etc/security/pwquality.conf</code>), MFA, account lockout</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=245">4:05</a></td><td>PAM: authentication policy across services</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=280">4:40</a></td><td>Secure remote access: no root SSH, keys, port, allowed users</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=313">5:13</a></td><td>Logging and monitoring: rsyslog, syslog-ng, journald</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=348">5:48</a></td><td>Tour of <code>/var/log</code>: secure, messages, maillog, audit, cron</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=381">6:21</a></td><td>fail2ban; AIDE intrusion detection; automated alerts</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=447">7:27</a></td><td>Firewall: inbound/outbound rules, trusted sources, needed ports only</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=470">7:50</a></td><td>Filesystem: separate partitions; <code>noexec</code>, <code>nosuid</code>, <code>nodev</code></td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=533">8:53</a></td><td>auditd and <code>/var/log/audit</code>; Lynis, OpenSCAP, Tiger</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=572">9:32</a></td><td>Disable unused network services and ports (<code>netstat</code>)</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=595">9:55</a></td><td>File/directory permissions, umask, <code>/etc/passwd</code>, <code>/etc/shadow</code></td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=643">10:43</a></td><td>Kernel hardening with sysctl: forwarding, source routing, SYN floods, ICMP redirects</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=710">11:50</a></td><td>Security modules: SELinux / AppArmor</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=722">12:02</a></td><td>Rootkit detection: chkrootkit, rkhunter</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=756">12:36</a></td><td>Backups: encrypted, stored separately, restores tested</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=791">13:11</a></td><td>Physical security: locked cabinets, biometrics, USB control</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=857">14:17</a></td><td>Network: TCP wrappers, segmentation, VPN</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=891">14:51</a></td><td>Secure boot: GRUB password, restricted boot parameters</td></tr>
+<tr><td><a href="https://youtu.be/d2hCS6T1z3k?t=925">15:25</a></td><td>Network IDS/IPS; host IDS such as OSSEC</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c5)">
+<summary><span class="vnum">4</span><span class="vtitle"><b>Linux FIREWALL Management: firewalld service, rules</b><small>M Prashant · 37:29 · Hindi</small></span></summary>
+<div class="vbody">
+<p>A hands-on firewalld session on CentOS. It explains what a firewall is, then demonstrates live: opening a web server to the browser, the difference between temporary and permanent rules, blocking an IP, blocking outgoing traffic, and blocking ping.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>Firewalls are software-based (on the machine) or hardware-based (separate boxes, often in routers).</li><li>When two servers can't talk, check all three possible firewalls in between.</li><li><code>firewall-cmd --list-all</code> shows what's allowed. The <code>ssh</code> service is why you can log in remotely.</li><li>Plain rules vanish on <code>--reload</code>. Add <code>--permanent</code> to keep them, then reload.</li><li>Rich rules block an incoming IP, <code>--direct</code> blocks outgoing traffic, and an ICMP block stops ping replies.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=0">0:00</a></td><td>Topics: what a firewall is, managing rules on Linux, firewalld</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=30">0:30</a></td><td>Use cases: block an incoming IP, open a port for a website</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=88">1:28</a></td><td>Definition: monitor and control incoming/outgoing traffic by rules</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=177">2:57</a></td><td>Diagram: private network, internet, firewall blocking untrusted sources</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=263">4:23</a></td><td>Types: software-based vs hardware-based</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=320">5:20</a></td><td>Troubleshooting: up to three firewalls between server A and B</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=379">6:19</a></td><td>Linux tools: iptables (older) vs firewalld (CentOS/RHEL/Fedora 7+)</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=464">7:44</a></td><td>Check firewalld is installed (<code>rpm -qa | grep firewalld</code>)</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=523">8:43</a></td><td><code>systemctl</code> start, enable, stop, status, restart</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=698">11:38</a></td><td><code>firewall-cmd --list-all</code>: zone, interface, services</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=785">13:05</a></td><td>Why the <code>ssh</code> service lets you log in remotely</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=872">14:32</a></td><td><code>--get-services</code>: the predefined service names</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=963">16:03</a></td><td><code>--reload</code></td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=1048">17:28</a></td><td>Zones; <code>--get-active-zones</code>; <code>--zone=public</code></td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=1193">19:53</a></td><td>Live demo: web server blocked, then <code>--add-service=http</code></td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=1400">23:20</a></td><td><code>--remove-service</code></td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=1429">23:49</a></td><td>Temporary rules vanish on <code>--reload</code></td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=1514">25:14</a></td><td><code>--permanent</code> rules</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=1604">26:44</a></td><td><code>--add-port=80/tcp</code> / <code>--remove-port</code></td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=1729">28:49</a></td><td>Block an incoming IP with a rich rule</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=1935">32:15</a></td><td>Block outgoing traffic to a site with <code>--direct</code></td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=2098">34:58</a></td><td>Stop the server answering ping (ICMP block)</td></tr>
+<tr><td><a href="https://youtu.be/bR8SAS60QnY?t=2204">36:44</a></td><td>Recap</td></tr>
+</table></div>
+</div></details>
+
+<p class="vgroup">Packt playlist: <a href="https://youtube.com/playlist?list=PLTgRMOcmRb3NJQAk-9Fs46ORaqpBikfpp"><b>Mastering Linux Security and Hardening</b></a>. Eight short sample videos from a paid course. Each one introduces its section's full topic list but teaches only the first topic. The commands appear on screen without being read out.</p>
+
+<details class="vdet" open style="--hue:var(--c9)">
+<summary><span class="vnum">5</span><span class="vtitle"><b>The Course Overview</b><small>Packt · 5:17 · English</small></span></summary>
+<div class="vbody">
+<p>A map of the whole course: eight sections running from accounts and firewalls to encryption, access control, SELinux and auditing.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>The default SSH configuration is "anything but secure".</li><li>Virus scanning matters when Windows clients use a Linux file server.</li><li>auditd won't prevent a breach, but it tells you someone tried. OpenSCAP applies hardening policies.</li><li>To follow along you need basic commands, <code>less</code>/<code>grep</code>, vim or nano, <code>systemctl</code>, and a machine that runs 64-bit VMs.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=7">0:07</a></td><td>Course and author introduction (LPI level 3 security, GIAC incident handler)</td></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=54">0:54</a></td><td>Goal: make it harder for the bad guys; section 1, the security landscape and a VM lab</td></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=78">1:18</a></td><td>Section 2: securing user accounts, sudo instead of root, good passwords</td></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=101">1:41</a></td><td>Sections 3–4: firewalls; encryption and SSH hardening</td></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=125">2:05</a></td><td>Section 5: discretionary access control, SUID/SGID, extended attributes</td></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=148">2:28</a></td><td>Section 6: ACLs and shared directories</td></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=171">2:51</a></td><td>Section 7: SELinux and AppArmor</td></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=218">3:38</a></td><td>Section 8: virus scanning for Windows clients; auditd</td></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=240">4:00</a></td><td>SCAP / OpenSCAP hardening policies</td></tr>
+<tr><td><a href="https://youtu.be/t9F3hcleyis?t=262">4:22</a></td><td>Prerequisites</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c2)">
+<summary><span class="vnum">6</span><span class="vtitle"><b>Setting Up sudo Privileges for Administrative Users</b><small>Packt · 5:51 · English</small></span></summary>
+<div class="vbody">
+<p>Two ways to give someone full admin rights: add them to the admin group, or write an entry in the sudoers rulebook.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>The admin group is <code>wheel</code> on Red Hat and <code>sudo</code> on Ubuntu.</li><li><code>%wheel ALL=(ALL) ALL</code>: <code>%</code> means a group, and the three ALLs mean any command, as any user, on any machine.</li><li>Never use <code>NOPASSWD</code>.</li><li>Use <code>usermod -a -G</code>, because <code>-a</code> keeps the user's other groups.</li><li>Use <code>User_Alias</code> for mixed networks, and always edit with <code>visudo</code>.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/52o3LuOvZAU?t=8">0:08</a></td><td>Section topics: sudo, home directories, passwords, expiry, brute force, banners</td></tr>
+<tr><td><a href="https://youtu.be/52o3LuOvZAU?t=66">1:06</a></td><td>Two methods: an admin group, or a sudoers entry</td></tr>
+<tr><td><a href="https://youtu.be/52o3LuOvZAU?t=89">1:29</a></td><td>Admin groups differ by distro: <code>wheel</code> vs <code>sudo</code></td></tr>
+<tr><td><a href="https://youtu.be/52o3LuOvZAU?t=112">1:52</a></td><td><code>visudo</code> and the <code>%wheel ALL=(ALL) ALL</code> line explained</td></tr>
+<tr><td><a href="https://youtu.be/52o3LuOvZAU?t=145">2:25</a></td><td><code>NOPASSWD</code>: why not to use it</td></tr>
+<tr><td><a href="https://youtu.be/52o3LuOvZAU?t=169">2:49</a></td><td><code>usermod -a -G wheel maggie</code>; <code>useradd -G wheel frank</code></td></tr>
+<tr><td><a href="https://youtu.be/52o3LuOvZAU?t=231">3:51</a></td><td>Method 2: sudoers entries for mixed Red Hat/Ubuntu networks</td></tr>
+<tr><td><a href="https://youtu.be/52o3LuOvZAU?t=279">4:39</a></td><td><code>User_Alias</code> and single-user entries</td></tr>
+<tr><td><a href="https://youtu.be/52o3LuOvZAU?t=327">5:27</a></td><td>The file is <code>/etc/sudoers</code>; always edit with <code>visudo</code></td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c5)">
+<summary><span class="vnum">7</span><span class="vtitle"><b>An Overview of iptables</b><small>Packt · 11:22 · English</small></span></summary>
+<div class="vbody">
+<p>The layer underneath ufw and firewalld. It covers the four tables, the three chains, and building a "SSH only" firewall rule by rule, then making the rules survive a reboot.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>You only normally use the <b>filter</b> table, with its INPUT, FORWARD and OUTPUT chains.</li><li>Ubuntu starts with no rules: the machine is wide open.</li><li>Allow replies (ESTABLISHED,RELATED), then SSH, then drop everything. The drop rule must come last.</li><li>Don't forget the loopback (<code>lo</code>) rule.</li><li>Prefer DROP over REJECT. Save rules with iptables-persistent.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=8">0:08</a></td><td>Section topics: iptables, ufw, firewalld, nftables</td></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=56">0:56</a></td><td>The four tables: filter, nat, mangle, security</td></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=81">1:21</a></td><td>Chains: INPUT, FORWARD, OUTPUT</td></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=106">1:46</a></td><td><code>iptables -L</code> / <code>ip6tables -L</code>: Ubuntu starts wide open</td></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=161">2:41</a></td><td>The ESTABLISHED,RELATED rule, part by part</td></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=236">3:56</a></td><td>Allow SSH (<code>-p tcp --dport ssh</code>), then block everything else</td></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=332">5:32</a></td><td>DROP vs REJECT; why the block rule goes last</td></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=380">6:20</a></td><td>The forgotten loopback rule (<code>-I INPUT 1 -i lo</code>); <code>-L -v</code></td></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=441">7:21</a></td><td>Making rules permanent with iptables-persistent</td></tr>
+<tr><td><a href="https://youtu.be/YZPF4TDRXuw?t=544">9:04</a></td><td>Hands-on lab</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c10)">
+<summary><span class="vnum">8</span><span class="vtitle"><b>GNU Privacy Guard</b><small>Packt · 8:40 · English</small></span></summary>
+<div class="vbody">
+<p>Encrypting and decrypting files with GPG, and why you should sign them. It ends with a lab that builds an encrypted backup with tar and GPG.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>Make your key with RSA, at least 2048 bits, and a strong passphrase.</li><li><code>gpg -c</code> encrypts with a passphrase, but leaves the original behind. Remove it with <code>shred -u -z</code>.</li><li>Other users see only gibberish. <code>gpg -d</code> decrypts.</li><li>Unsigned files can be changed without you knowing.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/Lz4sclywnxo?t=9">0:09</a></td><td>Section topics: GPG, LUKS, eCryptfs, VeraCrypt, SSH hardening, chroot SFTP</td></tr>
+<tr><td><a href="https://youtu.be/Lz4sclywnxo?t=58">0:58</a></td><td>Generating a key pair: type, 2048 bits, expiry, user ID, passphrase</td></tr>
+<tr><td><a href="https://youtu.be/Lz4sclywnxo?t=155">2:35</a></td><td>Entropy; verifying keys and <code>~/.gnupg</code></td></tr>
+<tr><td><a href="https://youtu.be/Lz4sclywnxo?t=202">3:22</a></td><td>Symmetric encryption with <code>gpg -c</code></td></tr>
+<tr><td><a href="https://youtu.be/Lz4sclywnxo?t=226">3:46</a></td><td>The original is left behind: <code>shred -u -z</code></td></tr>
+<tr><td><a href="https://youtu.be/Lz4sclywnxo?t=248">4:08</a></td><td>Viewing encrypted files while the key is loaded</td></tr>
+<tr><td><a href="https://youtu.be/Lz4sclywnxo?t=317">5:17</a></td><td>Another user sees only gibberish</td></tr>
+<tr><td><a href="https://youtu.be/Lz4sclywnxo?t=364">6:04</a></td><td>Decrypting with <code>gpg -d</code>; why you should sign</td></tr>
+<tr><td><a href="https://youtu.be/Lz4sclywnxo?t=388">6:28</a></td><td>Lab: encrypted backup with tar plus GPG, then restore</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c8)">
+<summary><span class="vnum">9</span><span class="vtitle"><b>Changing Ownership of Files and Directories</b><small>Packt · 3:42 · English</small></span></summary>
+<div class="vbody">
+<p>Using <code>chown</code> to change a file's user, its group, or both, and applying it to a whole folder.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>Access control means the right owner plus the right permissions.</li><li><code>user:group</code> changes both, <code>user:</code> uses the user's own group, <code>:group</code> changes only the group, and <code>user</code> alone changes only the user.</li><li>Without <code>-R</code>, only the folder itself changes, not the files inside.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/4lFVPwaen9I?t=8">0:08</a></td><td>Section topics: chown, permissions, SUID/SGID, protecting sensitive files</td></tr>
+<tr><td><a href="https://youtu.be/4lFVPwaen9I?t=32">0:32</a></td><td>Access control = right owner + right permissions</td></tr>
+<tr><td><a href="https://youtu.be/4lFVPwaen9I?t=55">0:55</a></td><td><code>chown</code> needs sudo; user, group or both</td></tr>
+<tr><td><a href="https://youtu.be/4lFVPwaen9I?t=80">1:20</a></td><td><code>chown maggie:maggie</code>, <code>maggie:</code>, <code>:accounting</code>, <code>maggie</code></td></tr>
+<tr><td><a href="https://youtu.be/4lFVPwaen9I?t=155">2:35</a></td><td>Directories and <code>-R</code> (recursive)</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c8)">
+<summary><span class="vnum">10</span><span class="vtitle"><b>Creating an Access Control List</b><small>Packt · 3:39 · English</small></span></summary>
+<div class="vbody">
+<p>Giving one person, or one group, their own access level on a file with ACLs.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>First strip group and other permissions with <code>chmod 600</code>.</li><li><code>setfacl -m u:name:perms</code> for a user, and <code>g:</code> for a group.</li><li>A <code>+</code> in <code>ls -l</code> means the file has an ACL. The group column then shows a summary (the "mask").</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/-tvCCHj_ifg?t=8">0:08</a></td><td>Section topics: ACLs, inherited ACLs, backups, shared directories</td></tr>
+<tr><td><a href="https://youtu.be/-tvCCHj_ifg?t=32">0:32</a></td><td>Why ACLs: per-person permissions</td></tr>
+<tr><td><a href="https://youtu.be/-tvCCHj_ifg?t=81">1:21</a></td><td><code>getfacl</code>; strip group/other permissions first</td></tr>
+<tr><td><a href="https://youtu.be/-tvCCHj_ifg?t=128">2:08</a></td><td><code>setfacl -m u:maggie:r</code> explained</td></tr>
+<tr><td><a href="https://youtu.be/-tvCCHj_ifg?t=152">2:32</a></td><td>The <code>+</code> in <code>ls -l</code>; the group column as the mask</td></tr>
+<tr><td><a href="https://youtu.be/-tvCCHj_ifg?t=178">2:58</a></td><td>Multiple ACLs; group ACLs with <code>g:</code></td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c9)">
+<summary><span class="vnum">11</span><span class="vtitle"><b>How SELinux Can Benefit an Administrator</b><small>Packt · 4:14 · English</small></span></summary>
+<div class="vbody">
+<p>Why SELinux is worth keeping on: real examples of the attacks it contains, and why its reputation for being "too hard" is out of date.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>SELinux was built by the NSA and is on by default in Red Hat-family systems.</li><li>It stopped Shellshock exploits from working, and it keeps daemons out of home directories.</li><li>It can block CGI/PHP scripts you don't need, and it hardens Docker hosts.</li><li>Don't disable it.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/uqkJTFed5ws?t=9">0:09</a></td><td>Section topics: SELinux contexts, troubleshooting, policies, AppArmor</td></tr>
+<tr><td><a href="https://youtu.be/uqkJTFed5ws?t=58">0:58</a></td><td>What SELinux is: NSA-developed, on by default on Red Hat</td></tr>
+<tr><td><a href="https://youtu.be/uqkJTFed5ws?t=83">1:23</a></td><td>Kernel modules plus extended attributes; three uses</td></tr>
+<tr><td><a href="https://youtu.be/uqkJTFed5ws?t=130">2:10</a></td><td>Shellshock: SELinux blocked the exploits</td></tr>
+<tr><td><a href="https://youtu.be/uqkJTFed5ws?t=153">2:33</a></td><td>Protects home directories from NFS, Samba and web daemons</td></tr>
+<tr><td><a href="https://youtu.be/uqkJTFed5ws?t=176">2:56</a></td><td>Blocks CGI/PHP scripts you don't need</td></tr>
+<tr><td><a href="https://youtu.be/uqkJTFed5ws?t=199">3:19</a></td><td>Docker container breakouts</td></tr>
+<tr><td><a href="https://youtu.be/uqkJTFed5ws?t=220">3:40</a></td><td>Its bad reputation is no longer deserved: don't disable it</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c11)">
+<summary><span class="vnum">12</span><span class="vtitle"><b>Installing and Updating ClamAV and maldet</b><small>Packt · 6:49 · English</small></span></summary>
+<div class="vbody">
+<p>Setting up a virus scanner (ClamAV) and a folder-watching malware detector (maldet), then keeping their signatures up to date.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>Install maldet from a root shell so the files are owned by root.</li><li>maldet won't start until <code>monitor_paths</code> lists the folders to watch.</li><li>In <code>conf.maldet</code>, turn on email alerts and set <code>quarantine_hits="1"</code>.</li><li>ClamAV checks for updates every 3 hours by default (via cron plus freshclam). maldet updates both its signatures and itself.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=9">0:09</a></td><td>Section topics: ClamAV, maldet, rkhunter, auditd, ausearch/aureport</td></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=61">1:01</a></td><td>Installing ClamAV and wget</td></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=89">1:29</a></td><td>Why to install maldet from a root shell</td></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=136">2:16</a></td><td>Extract and run the installer; signatures download automatically</td></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=183">3:03</a></td><td><code>monitor_paths</code> must be set or maldet won't start</td></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=229">3:49</a></td><td><code>conf.maldet</code>: email alerts</td></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=254">4:14</a></td><td><code>quarantine_hits=1</code></td></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=283">4:43</a></td><td>ClamAV update cron job (every 3 hours)</td></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=331">5:31</a></td><td>Hourly updates: cron plus <code>/etc/sysconfig/freshclam</code></td></tr>
+<tr><td><a href="https://youtu.be/ppXmxF_fXGg?t=355">5:55</a></td><td>maldet's event log; auto-updating signatures and maldet itself</td></tr>
+</table></div>
+</div></details>
+
+  </div>
+</section>
+
+<!-- ============ B WORDS ============ -->
+<section class="chapter" id="words" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">B</div><div class="ch-label">Appendix</div><h2>Word list</h2></div>
+  <div class="ch-bar"></div>
+  <dl class="glossary">
+    <dt>Bot</dt><dd>A program that attacks automatically, without a person behind each attempt.</dd>
+    <dt>Command</dt><dd>One typed instruction to the computer.</dd>
+    <dt>Distribution</dt><dd>A "flavour" of Linux, such as Ubuntu or CentOS.</dd>
+    <dt>Firewall</dt><dd>A guard that allows or blocks network traffic by rules.</dd>
+    <dt>Kernel</dt><dd>The core of Linux. Kernel updates need a reboot.</dd>
+    <dt>Log</dt><dd>A file where the server writes down what happened.</dd>
+    <dt>Passphrase</dt><dd>A password that protects a key.</dd>
+    <dt>Port</dt><dd>A numbered door on the server: 22 for SSH, 80 and 443 for web pages.</dd>
+    <dt>Private / public key</dt><dd>The two halves of an SSH key: the key you keep, and the lock you give the server.</dd>
+    <dt>root</dt><dd>The all-powerful administrator account.</dd>
+    <dt>Service</dt><dd>A program that runs in the background, such as SSH or a web server.</dd>
+    <dt>SSH</dt><dd>Secure Shell: the way you log in to a server remotely.</dd>
+    <dt>sudo</dt><dd>"Do this as the administrator." Put it in front of a command.</dd>
+    <dt>systemctl</dt><dd>The tool that starts, stops and restarts services.</dd>
+    <dt>Terminal</dt><dd>The text window where you type commands.</dd>
+  </dl>
+</section>
+</main>
+</div>
+<footer>Built from 12 videos: StackMonsters, Tech With Diego, M Prashant (two videos, in Hindi), and the 8-part Packt course <i>Mastering Linux Security and Hardening</i>. Where a video shows a command on screen without reading it out, the standard command for that step is used.</footer>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var code = btn.parentElement.querySelector('code').innerText;
+    var done = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function(){ selectCode(btn); });
+    } else { selectCode(btn); }
+  });
+});
+function selectCode(btn){
+  var el = btn.parentElement.querySelector('code');
+  var r = document.createRange(); r.selectNodeContents(el);
+  var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  btn.textContent = 'Selected: press Ctrl+C';
+}
+(function(){
+  var boxes = document.querySelectorAll('#checks input');
+  var prog = document.getElementById('prog');
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('lsb-checks') || '{}'); } catch(e) {}
+  function render(){
+    var n = 0; boxes.forEach(function(b){ if (b.checked) n++; });
+    prog.innerHTML = '<b>' + n + ' of ' + boxes.length + '</b> steps done';
+  }
+  boxes.forEach(function(b){
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', function(){
+      saved[b.id] = b.checked;
+      try { localStorage.setItem('lsb-checks', JSON.stringify(saved)); } catch(e) {}
+      render();
+    });
+  });
+  render();
+})();
+
+(function(){
+  var t = document.getElementById('vtoggle'); if(!t) return;
+  t.addEventListener('click', function(){
+    var all = document.querySelectorAll('.vdet'); var anyOpen = false;
+    all.forEach(function(d){ if (d.open) anyOpen = true; });
+    all.forEach(function(d){ d.open = !anyOpen; });
+    t.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+  });
+})();
+</script>

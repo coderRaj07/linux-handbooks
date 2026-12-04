@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Handbooks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Literata:opsz,wght@7..72,400;7..72,700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--paper:#f7f8fb;--page:#fff;--ink:#1c1a29;--soft:#575470;--rule:#e2e1ea;--a:#0b84b5;--b:#e0533d;
+  --f-display:"Gloock",Georgia,serif;--f-body:"Literata",Georgia,serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--paper:#12111a;--page:#1a1925;--ink:#ecebf5;--soft:#a9a6c2;--rule:#2d2b3d;--a:#4bbde8;--b:#ff7a63;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17.5px;line-height:1.65;padding:56px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:880px;margin:0 auto}
+.kicker{font-family:var(--f-mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,7vw,72px);line-height:1.02;margin:10px 0 14px}
+p.lede{font-size:20px;color:var(--soft);max-width:56ch;margin:0 0 36px}
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+a.book{display:grid;gap:10px;text-decoration:none;color:var(--ink);background:var(--page);border:1px solid var(--rule);border-radius:18px;padding:22px;border-top:8px solid var(--hue)}
+a.book:hover,a.book:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
+a.book b{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.1}
+a.book span{color:var(--soft);font-size:16px}
+a.book em{font-style:normal;font-family:var(--f-mono);font-size:12.5px;color:var(--hue)}
+footer{margin-top:40px;color:var(--soft);font-size:14px}
+</style>
+<main>
+  <div class="kicker">Beginner handbooks · no experience needed</div>
+  <h1>Linux, explained like a book</h1>
+  <p class="lede">Two colourful, plain-English handbooks. Every command is explained in simple words before it's shown, and every step links to the exact moment in the source video.</p>
+  <div class="books">
+    <a class="book" href="folders-and-services.html" style="--hue:var(--a)">
+      <em>Start here · 12 chapters · 3 videos</em>
+      <b>How a Linux server finds things and runs things</b>
+      <span>The folder map, "everything is a file", systemd, systemctl, unit files and logs, plus a broken-website detective story.</span>
+    </a>
+    <a class="book" href="security.html" style="--hue:var(--b)">
+      <em>Then this · 13 chapters · 12 videos</em>
+      <b>Locking down your Linux server</b>
+      <span>Seven layers of defence: accounts and sudo, SSH keys, ports, firewalls (ufw, firewalld, iptables), fail2ban, updates, permissions, SELinux, encryption and monitoring.</span>
+    </a>
+  </div>
+  <footer>Built from videos by StackMonsters, CodeLucky, Tech With Diego, M Prashant and Packt. Each book lists its sources with timestamps.</footer>
+</main>
+</html>

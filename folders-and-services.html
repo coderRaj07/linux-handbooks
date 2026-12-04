@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Linux Folders and Services</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: an illustrated handbook. One reading column like a book page, a sticky contents rail on wide screens,
+   and every chapter wears its own colour so a beginner always knows where they are. */
+:root{
+  --paper:#f7f8fb; --page:#ffffff; --ink:#1c1a29; --ink-soft:#575470; --rule:#e2e1ea;
+  --code-bg:#1f1c33; --code-fg:#f4f1ff; --code-dim:#a29cc4;
+  --c0:#5b5bd6; --c1:#e0533d; --c2:#0f9b8e; --c3:#e89a1c; --c4:#3a63b8; --c5:#c2367a;
+  --c6:#2f9a4c; --c7:#8a4fcf; --c8:#d9472b; --c9:#0b84b5; --c10:#b5651d; --c11:#4a6b2f; --c12:#6c5ce7;
+  --good:#1f8a4c; --warn:#c2410c;
+  --f-display:"Gloock", "Georgia", serif;
+  --f-body:"Literata", "Iowan Old Style", "Georgia", serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12111a; --page:#1a1925; --ink:#ecebf5; --ink-soft:#a9a6c2; --rule:#2d2b3d;
+  --code-bg:#0c0b14; --code-fg:#f4f1ff; --code-dim:#8f89b3;
+  --c0:#8e8ef0; --c1:#ff7a63; --c2:#3fd0c0; --c3:#ffbe4d; --c4:#7d9df0; --c5:#ee6aa8;
+  --c6:#5fcf7d; --c7:#b58cf0; --c8:#ff7b5c; --c9:#4bbde8; --c10:#e39a52; --c11:#93c46a; --c12:#a39bf5;
+  --good:#5fcf7d; --warn:#ff9a62; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12111a; --page:#1a1925; --ink:#ecebf5; --ink-soft:#a9a6c2; --rule:#2d2b3d;
+  --code-bg:#0c0b14; --code-fg:#f4f1ff; --code-dim:#8f89b3;
+  --c0:#8e8ef0; --c1:#ff7a63; --c2:#3fd0c0; --c3:#ffbe4d; --c4:#7d9df0; --c5:#ee6aa8;
+  --c6:#5fcf7d; --c7:#b58cf0; --c8:#ff7b5c; --c9:#4bbde8; --c10:#e39a52; --c11:#93c46a; --c12:#a39bf5;
+  --good:#5fcf7d; --warn:#ff9a62; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17.5px;line-height:1.7;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:40px}
+@media (min-width:1100px){.wrap{grid-template-columns:250px minmax(0,1fr)}}
+main{min-width:0;max-width:760px}
+
+/* ---- Cover ---- */
+.cover{max-width:1180px;margin:0 auto;padding-block:56px 40px;display:grid;gap:28px}
+.cover .spines{display:flex;gap:6px;height:14px}
+.cover .spines span{flex:1;border-radius:4px}
+.cover .kicker{font-family:var(--f-mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.cover h1{font-family:var(--f-display);font-weight:400;font-size:clamp(42px,7vw,80px);line-height:1.02;margin:0;text-wrap:balance;max-width:14ch}
+.cover h1 em{font-style:normal;color:var(--c1)}
+.cover .lede{font-size:20px;max-width:58ch;color:var(--ink-soft);margin:0}
+.cover .meta{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-family:var(--f-mono);font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--rule);background:var(--page);color:var(--ink-soft)}
+
+/* ---- Contents rail ---- */
+nav.toc{font-size:14.5px;line-height:1.45}
+nav.toc details{background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:12px 16px}
+nav.toc summary{cursor:pointer;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+nav.toc ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+nav.toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;padding:5px 8px;border-radius:8px}
+nav.toc a:hover,nav.toc a:focus-visible{background:color-mix(in srgb,var(--hue) 14%,transparent);outline:none}
+nav.toc .n{font-family:var(--f-mono);font-size:12px;color:var(--hue);min-width:22px;font-weight:600}
+@media (min-width:1100px){nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto}}
+
+/* ---- Chapters ---- */
+.chapter{--hue:var(--c0);padding-block:48px 8px;border-top:1px solid var(--rule)}
+.chapter:first-of-type{border-top:0;padding-top:8px}
+.ch-head{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:end;margin-bottom:22px}
+.ch-num{font-family:var(--f-display);font-size:88px;line-height:.8;color:var(--hue)}
+.ch-label{font-family:var(--f-mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hue);font-weight:600}
+.ch-head h2{grid-column:1 / -1;font-family:var(--f-display);font-weight:400;font-size:clamp(32px,4.6vw,46px);line-height:1.08;margin:6px 0 0;text-wrap:balance}
+.ch-bar{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--hue) 0 34%,color-mix(in srgb,var(--hue) 30%,transparent) 34% 100%);margin-bottom:26px}
+h3{font-family:var(--f-body);font-weight:700;font-size:22px;line-height:1.3;margin:38px 0 10px;text-wrap:balance}
+h3 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--hue);margin-right:10px;vertical-align:middle;position:relative;top:-2px}
+p{margin:0 0 14px;max-width:66ch}
+ul,ol{margin:0 0 16px;padding-left:22px;max-width:64ch}
+li{margin-bottom:6px}
+code{font-family:var(--f-mono);font-size:.86em;background:color-mix(in srgb,var(--hue) 12%,transparent);padding:1px 6px;border-radius:6px}
+.learn{background:color-mix(in srgb,var(--hue) 10%,var(--page));border:1px solid color-mix(in srgb,var(--hue) 30%,transparent);border-radius:16px;padding:16px 20px;margin-bottom:24px}
+.learn b{display:block;font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--hue);margin-bottom:6px}
+.learn ul{margin:0}
+
+/* Story / analogy panel */
+.story{position:relative;border-radius:16px;padding:18px 22px 18px 58px;margin:20px 0;background:var(--page);border:1px solid var(--rule)}
+.story::before{content:"\201C";position:absolute;left:16px;top:6px;font-family:var(--f-display);font-size:58px;color:var(--hue);line-height:1}
+.story p:last-child{margin-bottom:0}
+
+/* Callouts */
+.note{border-radius:14px;padding:14px 18px;margin:18px 0;border:1px solid}
+.note p:last-child{margin-bottom:0}
+.note .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:4px}
+.note.careful{background:color-mix(in srgb,var(--warn) 9%,var(--page));border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.note.careful .k{color:var(--warn)}
+.note.tip{background:color-mix(in srgb,var(--good) 9%,var(--page));border-color:color-mix(in srgb,var(--good) 40%,transparent)}
+.note.tip .k{color:var(--good)}
+
+/* ---- Command card: plain words FIRST, then the command ---- */
+.cmd{background:var(--page);border:1px solid var(--rule);border-radius:16px;margin:18px 0 22px;overflow:hidden}
+.cmd .does{padding:16px 20px 12px;margin:0;max-width:none}
+.cmd .does .tag{display:inline-block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#fff;background:var(--hue);padding:3px 9px;border-radius:6px;margin-right:8px;vertical-align:2px}
+.cmd .where{display:inline-block;font-family:var(--f-mono);font-size:11.5px;padding:3px 9px;border-radius:6px;border:1px solid var(--rule);color:var(--ink-soft);vertical-align:2px;margin-left:4px}
+.cmd .code{position:relative;background:var(--code-bg)}
+.cmd pre{margin:0;padding:16px 92px 16px 20px;overflow-x:auto;color:var(--code-fg);font-family:var(--f-mono);font-size:14.5px;line-height:1.6}
+.cmd pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.cmd pre .c{color:var(--code-dim)}
+.copy{position:absolute;top:10px;right:10px;font-family:var(--f-mono);font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #4a4566;background:#2c2846;color:#f4f1ff;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#3a3560;outline:2px solid var(--hue);outline-offset:1px}
+.parts{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 16px;margin:0;padding:14px 20px;border-top:1px solid var(--rule);font-size:15.5px;line-height:1.5}
+.parts dt{font-family:var(--f-mono);font-size:13.5px;color:var(--hue);font-weight:600;overflow-wrap:anywhere}
+.parts dd{margin:0;min-width:0}
+.cmd .result{margin:0;padding:12px 20px;border-top:1px solid var(--rule);font-size:15.5px;max-width:none}
+.cmd .foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 20px 14px;border-top:1px solid var(--rule)}
+.watch{font-family:var(--f-mono);font-size:12.5px;text-decoration:none;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--hue) 14%,transparent);color:var(--ink)}
+.watch::before{content:"\25B6";font-size:9px;margin-right:7px;color:var(--hue);vertical-align:1px}
+.watch:hover,.watch:focus-visible{background:color-mix(in srgb,var(--hue) 26%,transparent);outline:none}
+.watchrow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+
+/* Diagrams */
+.figure{background:var(--page);border:1px solid var(--rule);border-radius:16px;padding:18px;margin:20px 0;overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:520px}
+.figure figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px}
+
+/* Tables */
+.tbl{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--rule);border-radius:14px;background:var(--page)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+
+/* Checklist */
+.check{list-style:none;padding:0;display:grid;gap:8px;max-width:none}
+.check label{display:flex;gap:12px;align-items:flex-start;background:var(--page);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--hue);flex:none}
+.check input:checked + span{text-decoration:line-through;color:var(--ink-soft)}
+.progress{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);margin:6px 0 14px}
+.progress b{color:var(--hue)}
+
+/* Video index */
+.vids{display:grid;gap:14px}
+.vid{background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:14px 18px}
+.vid h4{margin:0 0 2px;font-size:17px;line-height:1.35}
+.vid .by{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft);margin-bottom:8px}
+.vid .stamps{display:flex;flex-wrap:wrap;gap:6px}
+.vid .stamps a{font-size:13.5px;text-decoration:none;padding:3px 9px;border-radius:8px;border:1px solid var(--rule)}
+.vid .stamps a b{font-family:var(--f-mono);font-size:12px;color:var(--hue);margin-right:6px}
+.vid .stamps a:hover,.vid .stamps a:focus-visible{border-color:var(--hue);outline:none}
+
+.glossary{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:8px 20px;font-size:16px}
+.glossary dt{font-weight:700}
+.glossary dd{margin:0;min-width:0}
+@media (max-width:560px){.glossary,.parts{grid-template-columns:1fr}.parts dd{margin-bottom:6px}.ch-num{font-size:64px}body{font-size:16.5px}}
+footer{max-width:760px;margin:40px auto 0;color:var(--ink-soft);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.cmd,.story,.note{transition:border-color .2s}}
+
+/* Seven-layer stack with the Watching column */
+.layers{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px;margin:22px 0}
+.layers figcaption{grid-column:1 / -1;font-size:14px;color:var(--ink-soft)}
+.lstack{display:grid;gap:8px;min-width:0}
+.incoming{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft);text-align:center;padding-bottom:4px}
+.incoming::after{content:"";display:block;width:2px;height:18px;margin:6px auto 0;background:var(--ink-soft);opacity:.5}
+.layer{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--page);border:1px solid var(--rule);border-left:6px solid var(--hue);border-radius:12px;padding:10px 14px}
+.layer:hover,.layer:focus-visible{background:color-mix(in srgb,var(--hue) 10%,var(--page));outline:none}
+.layer .ln{width:30px;height:30px;border-radius:50%;background:var(--hue);color:#fff;font-family:var(--f-mono);font-weight:600;font-size:14px;display:grid;place-items:center}
+.layer .lt{display:grid;min-width:0}
+.layer .lt b{font-size:16px}
+.layer .lt span{font-size:14px;color:var(--ink-soft);line-height:1.4}
+.layer em,.watcher em{font-style:normal;font-family:var(--f-mono);font-size:12px;color:var(--hue);white-space:nowrap}
+.core{text-align:center;font-weight:700;padding:14px;border-radius:12px;border:2px solid var(--c1);background:color-mix(in srgb,var(--c1) 12%,var(--page))}
+.watcher{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);border-radius:14px;padding:16px;border:1px dashed var(--hue);background:color-mix(in srgb,var(--hue) 9%,var(--page));margin-top:36px}
+.watcher b{font-size:18px;color:var(--hue)}
+.watcher small{font-size:13px;color:var(--ink-soft)}
+.watcher ul{list-style:none;padding:0;margin:6px 0;display:grid;gap:8px;font-size:14px}
+.watcher ul li{margin:0;padding-left:16px;position:relative}
+.watcher ul li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--hue)}
+.watcher em{margin-top:auto}
+@media (max-width:640px){.layers{grid-template-columns:1fr}.watcher{margin-top:0}.layer{grid-template-columns:30px minmax(0,1fr)}.layer em{grid-column:2}}
+
+/* Per-video details */
+.vtools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px;font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft)}
+.vtoggle{font-family:var(--f-mono);font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--page);color:var(--ink);cursor:pointer}
+.vtoggle:hover,.vtoggle:focus-visible{border-color:var(--c0);outline:none}
+.vgroup{margin:20px 0 4px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--c9) 9%,var(--page));border:1px solid color-mix(in srgb,var(--c9) 30%,transparent);font-size:15.5px;max-width:none}
+.vdet{background:var(--page);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.vdet summary{display:flex;gap:14px;align-items:center;padding:14px 18px;cursor:pointer;list-style:none}
+.vdet summary::-webkit-details-marker{display:none}
+.vdet summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);font-size:20px;color:var(--hue)}
+.vdet[open] summary::after{content:"\2212"}
+.vdet summary:focus-visible{outline:2px solid var(--hue);outline-offset:-2px}
+.vnum{flex:none;width:36px;height:36px;border-radius:10px;background:var(--hue);color:#fff;font-family:var(--f-mono);font-weight:600;display:grid;place-items:center}
+.vtitle{display:grid;min-width:0}
+.vtitle b{font-size:17px;line-height:1.35}
+.vtitle small{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft)}
+.vbody{padding:0 18px 16px;border-top:1px solid var(--rule)}
+.vbody > p:first-child{margin-top:14px}
+.vk{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--hue);font-weight:600;margin:14px 0 6px}
+.vbody .tbl td:first-child{white-space:nowrap;width:1%}
+.vbody .tbl td:first-child a{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--hue);text-decoration:none;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--hue) 12%,transparent)}
+.vbody .tbl td:first-child a:hover,.vbody .tbl td:first-child a:focus-visible{background:color-mix(in srgb,var(--hue) 26%,transparent);outline:none}
+.vbody .tbl td code{white-space:normal}
+</style>
+<style>
+.fsmap{background:var(--page);border:1px solid var(--rule);border-radius:16px;padding:18px;margin:18px 0 24px}
+.fsroot{font-family:var(--f-mono);font-weight:600;font-size:22px;color:var(--c9);margin-bottom:12px}
+.fsroot small{font-family:var(--f-body);font-weight:400;font-size:14px;color:var(--ink-soft);margin-left:8px}
+.fsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;border-left:2px dashed var(--rule);padding-left:16px}
+.fs{display:grid;gap:3px;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--hue) 35%,transparent);background:color-mix(in srgb,var(--hue) 9%,var(--page))}
+.fs:hover,.fs:focus-visible{background:color-mix(in srgb,var(--hue) 18%,var(--page));outline:none}
+.fs b{font-family:var(--f-mono);font-size:14px;color:var(--hue);white-space:pre}
+.fs span{font-size:14px;line-height:1.4}
+.fs code{font-size:.85em}
+ol.steps{padding-left:22px;max-width:none}
+ol.steps > li{margin-bottom:14px}
+ol.steps .cmd{margin:10px 0 0}
+</style>
+<header class="cover">
+  <div class="spines" aria-hidden="true">
+    <span style="background:var(--c9)"></span><span style="background:var(--c2)"></span><span style="background:var(--c3)"></span><span style="background:var(--c4)"></span><span style="background:var(--c5)"></span><span style="background:var(--c6)"></span><span style="background:var(--c7)"></span><span style="background:var(--c8)"></span><span style="background:var(--c1)"></span><span style="background:var(--c10)"></span><span style="background:var(--c11)"></span><span style="background:var(--c12)"></span>
+  </div>
+  <div class="kicker">A beginner's handbook · built from 3 videos</div>
+  <h1>How a Linux server <em style="color:var(--c9)">finds things and runs things</em></h1>
+  <p class="lede">The folder map of Linux, how background programs ("services") are started and looked after by <b>systemd</b>, and how you control them with <b>systemctl</b>. No experience needed. Every command is explained in plain words first, then shown, then taken apart word by word.</p>
+  <div class="meta"><span class="chip">12 chapters</span><span class="chip">filesystem · systemd · systemctl · logs</span><span class="chip">no experience needed</span></div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <details open>
+    <summary>Contents</summary>
+    <ol>
+      <li style="--hue:var(--c0)"><a href="#begin"><span class="n">00</span>Before you begin</a></li>
+      <li style="--hue:var(--c9)"><a href="#tree"><span class="n">01</span>One big tree</a></li>
+      <li style="--hue:var(--c2)"><a href="#map"><span class="n">02</span>The map: what every folder is for</a></li>
+      <li style="--hue:var(--c5)"><a href="#files"><span class="n">03</span>Everything is a file</a></li>
+      <li style="--hue:var(--c4)"><a href="#systemd"><span class="n">04</span>Meet systemd</a></li>
+      <li style="--hue:var(--c3)"><a href="#units"><span class="n">05</span>Unit files: the recipes</a></li>
+      <li style="--hue:var(--c6)"><a href="#control"><span class="n">06</span>Start, stop, restart, reload</a></li>
+      <li style="--hue:var(--c7)"><a href="#boot"><span class="n">07</span>Now vs next boot</a></li>
+      <li style="--hue:var(--c8)"><a href="#machine"><span class="n">08</span>Controlling the whole machine</a></li>
+      <li style="--hue:var(--c10)"><a href="#logs"><span class="n">09</span>Reading the diary: logs</a></li>
+      <li style="--hue:var(--c1)"><a href="#case"><span class="n">10</span>Detective story: the broken website</a></li>
+      <li style="--hue:var(--c12)"><a href="#cheat"><span class="n">11</span>Habits and cheat sheet</a></li>
+      <li style="--hue:var(--c0)"><a href="#videos"><span class="n">A</span>The videos, one by one</a></li>
+      <li style="--hue:var(--c0)"><a href="#words"><span class="n">B</span>Word list</a></li>
+    </ol>
+  </details>
+</nav>
+
+<main>
+
+<!-- ============ 00 ============ -->
+<section class="chapter" id="begin" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">00</div><div class="ch-label">Start here</div><h2>Before you begin: talking to a server</h2></div>
+  <div class="ch-bar"></div>
+  <p>A <b>server</b> is a computer that stays switched on to run websites, apps or databases. Most run <b>Linux</b> and have no screen or mouse. You control them by typing in a <b>terminal</b>. Each typed instruction is a <b>command</b>: you press <kbd>Enter</kbd>, the server does it, and prints a reply.</p>
+  <div class="story"><p>Think of the terminal as a <b>text conversation with the computer</b>. You send one short, exact instruction and it answers. Spelling and spaces matter.</p></div>
+  <h3><span class="dot"></span>How to read any command</h3>
+  <p>A command is <b>the action</b>, then <b>options</b> that change how it behaves (they start with <code>-</code> or <code>--</code>), then <b>what to act on</b>.</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Lists what's inside a folder, with details.</p>
+    <div class="code"><pre><code>ls -l /etc</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>ls</dt><dd>the action: "list"</dd><dt>-l</dt><dd>option: "long format", with extra details</dd><dt>/etc</dt><dd>what to list: the <code>/etc</code> folder</dd></dl>
+  </div>
+  <p>Grey text after a <code>#</code> is a <b>comment</b>: a note for you, which you don't type. Putting <b><code>sudo</code></b> in front of a command means <i>"do this as the administrator"</i>. Many commands in this book need it because they change the system.</p>
+</section>
+
+<!-- ============ 01 TREE ============ -->
+<section class="chapter" id="tree" style="--hue:var(--c9)">
+  <div class="ch-head"><div class="ch-num">01</div><div class="ch-label">The filesystem</div><h2>One big tree, no drive letters</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Why Linux has no C: drive</li><li>Where USB sticks and extra disks appear</li><li>Your home folder, and the difference between <code>/</code> and <code>/root</code></li></ul></div>
+  <p>On Windows every drive gets a letter: <code>C:</code> for the main disk, <code>D:</code> for a second one, <code>E:</code> for a USB stick. <b>Linux doesn't do that.</b> Everything lives in <b>one tree</b> that starts at a single slash, <code>/</code>, called the <b>root</b>. Every file, every program and every disk sits somewhere under it.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=28">Filesystem · 0:28</a></div>
+
+  <div class="story"><p>Picture a <b>single family tree</b>. <code>/</code> is the great-grandparent at the top, and every folder is a branch below it. A new disk doesn't become a separate tree. It gets <b>grafted on</b> as one more branch.</p></div>
+
+  <h3><span class="dot"></span>Extra disks join the tree: mounting</h3>
+  <ul>
+    <li>Plug a USB stick into a Linux laptop and it appears as a folder inside <b><code>/media</code></b>.</li>
+    <li>On servers, extra disks are usually attached under <b><code>/mnt</code></b>.</li>
+    <li>Attaching a disk to a folder like this is called <b>mounting</b>.</li>
+  </ul>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=51">Filesystem · 0:51</a></div>
+
+  <h3><span class="dot"></span>Your home, and the admin's home</h3>
+  <p>When you log in, you start in <b>your home folder</b>: <code>/home/yourname</code>. Your documents, projects and downloads go there. The symbol <b><code>~</code></b> is shorthand for it.</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Takes you to your home folder, from wherever you are.</p>
+    <div class="code"><pre><code>cd ~</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>cd</dt><dd>"change directory": go into a folder</dd><dt>~</dt><dd>"my home folder"</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=70">Filesystem · 1:10</a></div>
+  </div>
+  <p>The administrator account is called <b>root</b>, and its home folder is <b><code>/root</code></b>, not <code>/home/root</code>.</p>
+  <div class="note careful"><span class="k">Don't mix them up</span><p><code>/</code> is the <b>top of the whole tree</b>. <code>/root</code> is just <b>the admin's personal folder</b>. People confuse the two all the time.</p><div class="watchrow" style="margin:6px 0 0"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=89">Filesystem · 1:29</a></div></div>
+</section>
+
+<!-- ============ 02 MAP ============ -->
+<section class="chapter" id="map" style="--hue:var(--c2)">
+  <div class="ch-head"><div class="ch-num">02</div><div class="ch-label">The filesystem</div><h2>The map: what every folder is for</h2></div>
+  <div class="ch-bar"></div>
+  <p>Once you know what each top-level folder is for, you can find almost anything <b>without searching</b>. Here is the map. Tap a card to jump to where it's explained.</p>
+
+  <div class="fsmap">
+    <div class="fsroot">/ <small>the root: top of everything</small></div>
+    <div class="fsgrid">
+      <a class="fs" href="#where-programs" style="--hue:var(--c4)"><b>/bin  /usr/bin</b><span>Programs you can run (<code>ls</code>, <code>cp</code>…)</span></a>
+      <a class="fs" href="#where-programs" style="--hue:var(--c4)"><b>/sbin  /usr/sbin</b><span>Admin programs, mostly need root</span></a>
+      <a class="fs" href="#where-programs" style="--hue:var(--c4)"><b>/lib</b><span>Shared code that programs use</span></a>
+      <a class="fs" href="#where-programs" style="--hue:var(--c4)"><b>/usr/local</b><span>Software you built yourself</span></a>
+      <a class="fs" href="#where-programs" style="--hue:var(--c4)"><b>/opt</b><span>Big bundled apps (e.g. Chrome)</span></a>
+      <a class="fs" href="#settings" style="--hue:var(--c3)"><b>/etc</b><span>Settings, all plain text</span></a>
+      <a class="fs" href="#settings" style="--hue:var(--c10)"><b>/var  /var/log</b><span>Changing data: logs, caches, databases</span></a>
+      <a class="fs" href="#tree" style="--hue:var(--c6)"><b>/home</b><span>Each user's personal folder</span></a>
+      <a class="fs" href="#tree" style="--hue:var(--c6)"><b>/root</b><span>The admin's personal folder</span></a>
+      <a class="fs" href="#files" style="--hue:var(--c5)"><b>/proc</b><span>Running programs, made up live</span></a>
+      <a class="fs" href="#files" style="--hue:var(--c5)"><b>/dev  /sys</b><span>Hardware, shown as files</span></a>
+      <a class="fs" href="#settings" style="--hue:var(--c1)"><b>/tmp</b><span>Temporary, often wiped on restart</span></a>
+      <a class="fs" href="#tree" style="--hue:var(--c9)"><b>/media  /mnt</b><span>Where extra disks get attached</span></a>
+      <a class="fs" href="#settings" style="--hue:var(--c8)"><b>/boot</b><span>Files Linux needs to start up</span></a>
+    </div>
+  </div>
+
+  <h3 id="where-programs"><span class="dot"></span>Where programs live</h3>
+  <ul>
+    <li><b><code>/bin</code></b> holds <i>binaries</i>, Linux's word for programs you can run. When you type <code>ls</code> or <code>cp</code>, you're really running a file in a <code>bin</code> folder. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=117">Filesystem · 1:57</a></li>
+    <li><b><code>/sbin</code></b> holds system programs, mostly admin tools that need root. <b><code>/lib</code></b> holds the shared code many programs rely on. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=131">Filesystem · 2:11</a></li>
+    <li><b><code>/usr</code></b> (said "user") has its own <code>bin</code> and <code>sbin</code>. They were split years ago to save disk space. On modern Ubuntu, <code>/bin</code> is just a shortcut to <code>/usr/bin</code>: <b>one folder with two names</b>. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=142">Filesystem · 2:22</a></li>
+    <li><b><code>/usr/local</code></b> is for software you build yourself, so it never clashes with what the system installed. <b><code>/opt</code></b> is for big apps that arrive as one bundle. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=165">Filesystem · 2:45</a></li>
+  </ul>
+  <p>Linux keeps a list of folders it searches whenever you type a command. That list is called your <b>PATH</b>.</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Tells you exactly which file runs when you type a command's name. Handy for checking that something is installed.</p>
+    <div class="code"><pre><code>which nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>which</dt><dd>"which file would run?"</dd><dt>nginx</dt><dd>the program to look for (a web server)</dd></dl>
+    <p class="result"><b>You'll see:</b> <code>/usr/sbin/nginx</code>. It's installed, and it lives in the admin-programs folder. If nothing prints, it's not installed.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=180">Filesystem · 3:00</a></div>
+  </div>
+
+  <h3 id="settings"><span class="dot"></span>Settings, changing data, temporary files</h3>
+  <ul>
+    <li><b><code>/etc</code></b> holds all system settings, and almost all of them are <b>plain text</b>. <code>/etc/hostname</code> is the computer's name, and <code>/etc/passwd</code> lists every user account. Change a file here and the system behaves differently. There's no hidden registry like on Windows. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=332">Filesystem · 5:32</a></li>
+    <li><b><code>/var</code></b> (short for "variable") holds data that keeps changing: logs, caches, databases. Logs live in <b><code>/var/log</code></b>, and <b>when something breaks, they're the first place to look</b>. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=379">Filesystem · 6:19</a></li>
+    <li><b><code>/tmp</code></b> is for temporary files and is usually wiped every time the server restarts. Never leave anything important there. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=438">Filesystem · 7:18</a></li>
+    <li><b><code>/boot</code></b> holds the files Linux needs to start up. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=473">Filesystem · 7:53</a></li>
+  </ul>
+
+  <h3><span class="dot"></span>The one question that finds anything</h3>
+  <p>Ask yourself: <b>"what kind of thing am I looking for?"</b> Then go to its folder.</p>
+  <div class="tbl"><table>
+    <tr><th>If it's…</th><th>Look in</th></tr>
+    <tr><td>A program</td><td><code>/usr/bin</code>, <code>/usr/sbin</code></td></tr>
+    <tr><td>Something that's running</td><td><code>/proc</code></td></tr>
+    <tr><td>A setting</td><td><code>/etc</code></td></tr>
+    <tr><td>Changing data, such as logs</td><td><code>/var</code> (logs in <code>/var/log</code>)</td></tr>
+    <tr><td>Someone's personal files</td><td><code>/home/name</code></td></tr>
+    <tr><td>Temporary files</td><td><code>/tmp</code></td></tr>
+    <tr><td>An external drive</td><td><code>/media</code>, <code>/mnt</code></td></tr>
+    <tr><td>Start-up files</td><td><code>/boot</code></td></tr>
+  </table></div>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=451">Filesystem · 7:31</a></div>
+  <p>This layout even has a name: the <b>Filesystem Hierarchy Standard (FHS)</b>. Laptops, cloud servers, Raspberry Pis and Docker containers all follow it, so the same map works everywhere.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=485">Filesystem · 8:05</a></div>
+  <div class="note tip"><span class="k">Try it yourself</span><p>Type <code>cd /</code> then <code>ls</code>. For each folder you see, <b>guess what's inside before you open it</b>, then check with <code>ls /that-folder</code>. Do it for every folder and you'll never feel lost again.</p><div class="watchrow" style="margin:6px 0 0"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=503">Filesystem · 8:23</a></div></div>
+</section>
+
+<!-- ============ 03 FILES ============ -->
+<section class="chapter" id="files" style="--hue:var(--c5)">
+  <div class="ch-head"><div class="ch-num">03</div><div class="ch-label">The filesystem</div><h2>Everything is a file, even running programs</h2></div>
+  <div class="ch-bar"></div>
+  <p>Here's where Linux gets wonderfully strange. Almost <b>everything is treated like a file</b>: running programs, your processor, even your hard drive. That means the same few commands work on all of it.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=320">Filesystem · 5:20</a></div>
+
+  <h3><span class="dot"></span>Running programs are "processes"</h3>
+  <p>A program that is running is called a <b>process</b>. Each one gets a number called its <b>PID</b> (process ID).</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Checks whether a program is running, and prints its process numbers if it is.</p>
+    <div class="code"><pre><code>pgrep nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>pgrep</dt><dd>"process grep": find running processes by name</dd><dt>nginx</dt><dd>the name to look for</dd></dl>
+    <p class="result"><b>You'll see:</b> a few numbers, which means it's running. Nothing printed means it isn't.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=223">Filesystem · 3:43</a></div>
+  </div>
+
+  <h3><span class="dot"></span>/proc: a folder for every process</h3>
+  <p>Every running process has its own folder inside <b><code>/proc</code></b>, named after its PID. Inside is everything Linux knows about it, such as the command that started it and how much memory it uses. <b>None of it is stored on the disk.</b> The <b>kernel</b> (the core of Linux) makes these files up in memory the moment you look.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=240">Filesystem · 4:00</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Line 1 prints pages of details about your processor. Line 2 shows the size of that same file: <b>0 bytes</b>.</p>
+    <div class="code"><pre><code>cat /proc/cpuinfo
+ls -l /proc/cpuinfo</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>cat</dt><dd>print a file's contents on screen</dd><dt>ls -l</dt><dd>list with details, including size</dd></dl>
+    <p class="result">An "empty" file just printed pages of text, because it doesn't exist until you read it. Tools like <code>top</code>, which shows what's running, mostly just read <code>/proc</code> and present it nicely.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=264">Filesystem · 4:24</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Hardware as files: /dev and /sys</h3>
+  <ul>
+    <li><b><code>/dev</code></b> (devices): your hard drive appears as a file, <code>/dev/sda</code>, or <code>/dev/nvme0n1</code> on newer laptops.</li>
+    <li><b><code>/dev/null</code></b> is the trash chute: anything sent there disappears forever. For example, <code>some-command &gt; /dev/null</code> hides a command's output.</li>
+    <li><b><code>/sys</code></b> works like <code>/proc</code>, but for hardware settings.</li>
+  </ul>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=289">Filesystem · 4:49</a></div>
+</section>
+
+<!-- ============ 04 SYSTEMD ============ -->
+<section class="chapter" id="systemd" style="--hue:var(--c4)">
+  <div class="ch-head"><div class="ch-num">04</div><div class="ch-label">systemd</div><h2>Meet systemd, the manager of everything</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>What systemd is, and what it replaced</li><li>What a "service" is</li><li>How systemd, systemctl, unit files and logs fit together</li></ul></div>
+  <p>A <b>service</b> is a program that runs quietly in the background, with no window: a web server, a database, the SSH login service. <b>systemd</b> is the program that starts all of them and looks after them.</p>
+  <div class="story"><p>Think of systemd as the <b>stage manager of a theatre</b>. When the lights come on (the computer boots), it's the very first one in the building. It calls every actor (service) on stage in the right order, restarts anyone who trips, and writes everything in a logbook. You give the stage manager instructions with <b><code>systemctl</code></b>.</p></div>
+  <p>systemd replaced an older start-up system called <b>SysV init</b>. Its big advantages:</p>
+  <ul>
+    <li><b>Parallel start-up.</b> Services start at the same time instead of one after another, so the machine boots faster.</li>
+    <li><b>On-demand start.</b> A service can start only when something actually needs it.</li>
+    <li><b>Dependencies.</b> "Start the website only after the network is up."</li>
+    <li><b>One central logbook</b>, called the journal and kept by <b>journald</b>.</li>
+    <li><b>State tracking.</b> It always knows what's running, stopped or broken.</li>
+  </ul>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=19">systemd basics · 0:19</a><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=41">systemctl deep dive · 0:41</a></div>
+
+  <h3><span class="dot"></span>How the pieces fit</h3>
+  <figure class="figure">
+    <svg viewBox="0 0 760 392" role="img" aria-label="You type systemctl, systemd reads unit files and runs services, and their output goes to the journal and /var/log">
+      <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-soft)"/></marker></defs>
+      <g fill="none" stroke="var(--ink-soft)" stroke-width="1.6">
+        <path d="M140 96H162" marker-end="url(#sa)"/><path d="M324 96H346" marker-end="url(#sa)"/><path d="M550 96H526" marker-end="url(#sa)"/>
+        <path d="M436 126V186" marker-end="url(#sa)"/><path d="M436 246V306" marker-end="url(#sa)"/><path d="M526 216H644V306" marker-end="url(#sa)"/>
+        <path d="M324 336H346" marker-end="url(#sa)"/><path d="M80 126V336H162" marker-end="url(#sa)"/>
+      </g>
+      <g font-family="Literata, Georgia, serif" text-anchor="middle">
+        <rect x="20" y="66" width="120" height="60" rx="12" fill="var(--page)" stroke="var(--c0)" stroke-width="2"/><text x="80" y="92" font-weight="700" font-size="15" fill="var(--ink)">You</text><text x="80" y="111" font-size="12" fill="var(--ink-soft)">at the terminal</text>
+        <rect x="164" y="66" width="160" height="60" rx="12" fill="var(--page)" stroke="var(--c6)" stroke-width="2"/><text x="244" y="92" font-weight="700" font-size="15" fill="var(--ink)" font-family="JetBrains Mono, monospace">systemctl</text><text x="244" y="111" font-size="12" fill="var(--ink-soft)">the command you type</text>
+        <rect x="348" y="66" width="176" height="60" rx="12" style="fill:color-mix(in srgb, var(--c4) 16%, var(--page))" stroke="var(--c4)" stroke-width="2.5"/><text x="436" y="92" font-weight="700" font-size="15" fill="var(--ink)">systemd</text><text x="436" y="111" font-size="12" fill="var(--ink-soft)">the stage manager (PID 1)</text>
+        <rect x="552" y="66" width="188" height="60" rx="12" fill="var(--page)" stroke="var(--c3)" stroke-width="2"/><text x="646" y="92" font-weight="700" font-size="15" fill="var(--ink)">Unit files</text><text x="646" y="111" font-size="12" fill="var(--ink-soft)" font-family="JetBrains Mono, monospace">/etc/systemd/system/</text>
+        <rect x="348" y="188" width="176" height="56" rx="12" fill="var(--page)" stroke="var(--c7)" stroke-width="2"/><text x="436" y="212" font-weight="700" font-size="15" fill="var(--ink)">Services</text><text x="436" y="230" font-size="12" fill="var(--ink-soft)">nginx, ssh, mysql…</text>
+        <rect x="348" y="308" width="176" height="56" rx="12" fill="var(--page)" stroke="var(--c10)" stroke-width="2"/><text x="436" y="332" font-weight="700" font-size="15" fill="var(--ink)">journald</text><text x="436" y="350" font-size="12" fill="var(--ink-soft)">the central logbook</text>
+        <rect x="552" y="308" width="188" height="56" rx="12" fill="var(--page)" stroke="var(--c10)" stroke-width="2"/><text x="646" y="332" font-weight="700" font-size="15" fill="var(--ink)" font-family="JetBrains Mono, monospace">/var/log</text><text x="646" y="350" font-size="12" fill="var(--ink-soft)">plain log files</text>
+        <rect x="164" y="308" width="160" height="56" rx="12" fill="var(--page)" stroke="var(--c10)" stroke-width="2"/><text x="244" y="332" font-weight="700" font-size="15" fill="var(--ink)" font-family="JetBrains Mono, monospace">journalctl</text><text x="244" y="350" font-size="12" fill="var(--ink-soft)">reads the logbook</text>
+      </g>
+      <g font-family="Literata, Georgia, serif" font-size="12.5" fill="var(--ink-soft)">
+        <text x="446" y="162">starts and watches</text><text x="446" y="282">output</text><text x="585" y="206" text-anchor="middle">own log files</text><text x="90" y="232">to debug</text>
+      </g>
+    </svg>
+    <figcaption>You type <code>systemctl</code>. systemd reads the unit files and runs the services. Their output lands in the journal and in <code>/var/log</code>, where you read it when something breaks.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 05 UNITS ============ -->
+<section class="chapter" id="units" style="--hue:var(--c3)">
+  <div class="ch-head"><div class="ch-num">05</div><div class="ch-label">systemd</div><h2>Unit files: the recipes</h2></div>
+  <div class="ch-bar"></div>
+  <p>systemd learns how to run each thing from a small text file called a <b>unit file</b>. It's a recipe: what this is, what it needs first, how to start it, and when. Your own unit files go in <b><code>/etc/systemd/system/</code></b>.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=64">systemd basics · 1:04</a><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=309">systemctl deep dive · 5:09</a></div>
+  <h3><span class="dot"></span>Kinds of unit</h3>
+  <p>The ending of the file's name tells you what kind of thing it describes:</p>
+  <div class="tbl"><table>
+    <tr><th>Ending</th><th>What it describes</th></tr>
+    <tr><td><code>.service</code></td><td>A background program, such as nginx or a database</td></tr>
+    <tr><td><code>.socket</code></td><td>A network "socket" that can wake a service when traffic arrives</td></tr>
+    <tr><td><code>.target</code></td><td>A group of units, roughly a stage of boot (e.g. <code>multi-user.target</code>)</td></tr>
+    <tr><td><code>.timer</code></td><td>A scheduled job, like an alarm clock</td></tr>
+    <tr><td><code>.mount</code></td><td>A disk attached to a folder</td></tr>
+    <tr><td><code>.device</code></td><td>A piece of hardware</td></tr>
+  </table></div>
+
+  <h3><span class="dot"></span>A service recipe, line by line</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it means</span>A complete recipe for running your own app as a service. Save it as, for example, <code>/etc/systemd/system/myapp.service</code>.</p>
+    <div class="code"><pre><code>[Unit]
+Description=My App
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/path/to/app
+Restart=on-failure
+User=myapp
+
+[Install]
+WantedBy=multi-user.target</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts">
+      <dt>[Unit]</dt><dd>section 1: <b>what</b> this is and what it depends on</dd>
+      <dt>Description=</dt><dd>a friendly name, shown in status messages</dd>
+      <dt>After=network.target</dt><dd>start only once the network is up</dd>
+      <dt>[Service]</dt><dd>section 2: <b>how</b> to run it</dd>
+      <dt>Type=simple</dt><dd>the program just runs in the foreground and systemd watches it. The usual choice</dd>
+      <dt>ExecStart=</dt><dd>the exact command that starts it</dd>
+      <dt>Restart=on-failure</dt><dd>if it <b>crashes</b> (exits with an error code), start it again. A clean exit isn't restarted</dd>
+      <dt>User=</dt><dd>run as this ordinary user, not root, for safety</dd>
+      <dt>[Install]</dt><dd>section 3: <b>when</b> it starts, once you "enable" it</dd>
+      <dt>WantedBy=multi-user.target</dt><dd>"during a normal boot"</dd>
+    </dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=318">systemctl deep dive · 5:18</a><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=89">systemd basics · 1:29</a></div>
+  </div>
+  <div class="note tip"><span class="k">simple or forking?</span><p><code>Type=simple</code> is for modern apps that just run. <code>Type=forking</code> is for older programs that start themselves in the background and hand control back. Those usually also set an <code>ExecStop=</code> command for stopping them.</p><div class="watchrow" style="margin:6px 0 0"><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=333">systemctl deep dive · 5:33</a><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=98">systemd basics · 1:38</a></div></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Tells systemd to <b>re-read all recipes</b>. Run it every time you create or edit a unit file. Without it, systemd keeps using the old version.</p>
+    <div class="code"><pre><code>sudo systemctl daemon-reload</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>daemon-reload</dt><dd>"reload the manager's configuration". A <i>daemon</i> is the old Unix word for a background program</dd></dl>
+    <p class="result">Neither video mentions this step, but you need it after every unit-file change.</p>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows the recipe systemd is using for a service, so you can read it without hunting for the file.</p>
+    <div class="code"><pre><code>systemctl cat nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=167">systemd basics · 2:47</a></div>
+  </div>
+</section>
+
+<!-- ============ 06 CONTROL ============ -->
+<section class="chapter" id="control" style="--hue:var(--c6)">
+  <div class="ch-head"><div class="ch-num">06</div><div class="ch-label">systemctl</div><h2>Start, stop, restart, reload</h2></div>
+  <div class="ch-bar"></div>
+  <p><b><code>systemctl</code></b> is how you give the stage manager instructions. The pattern is always the same: <code>systemctl</code>, then <b>what to do</b>, then <b>which service</b>.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=120">systemd basics · 2:00</a><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=67">systemctl deep dive · 1:07</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Starts the Apache web server now, then checks it's running.</p>
+    <div class="code"><pre><code>sudo systemctl start apache2
+systemctl status apache2</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>start</dt><dd>turn it on now</dd><dt>apache2</dt><dd>the service's name</dd><dt>status</dt><dd>report on it</dd></dl>
+    <p class="result"><b>You want to see:</b> <code>active (running)</code> in green.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=179">systemd basics · 2:59</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Stops the service now, then checks again.</p>
+    <div class="code"><pre><code>sudo systemctl stop apache2
+systemctl status apache2</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result"><b>You'll see:</b> <code>inactive (dead)</code>. That simply means "stopped", nothing scary.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=200">systemd basics · 3:20</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Restart or reload?</h3>
+  <div class="story"><p><b>Restart</b> is switching a machine off and on again: everything stops for a moment. <b>Reload</b> is handing the machine a new instruction sheet while it keeps running: nobody notices. Reload is gentler, but only works if the program supports it.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Line 1 fully stops and starts nginx (use it after big changes). Line 2 makes nginx re-read its settings without stopping (use it for small config changes).</p>
+    <div class="code"><pre><code>sudo systemctl restart nginx
+sudo systemctl reload nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=318">systemd basics · 5:18</a><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=115">systemctl deep dive · 1:55</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>The two "safe" versions. Line 1 restarts only if it's already running. Line 2 reloads if possible, otherwise restarts. Line 2 is often the safest choice.</p>
+    <div class="code"><pre><code>sudo systemctl try-restart nginx
+sudo systemctl reload-or-restart nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=345">systemd basics · 5:45</a></div>
+  </div>
+</section>
+
+<!-- ============ 07 BOOT ============ -->
+<section class="chapter" id="boot" style="--hue:var(--c7)">
+  <div class="ch-head"><div class="ch-num">07</div><div class="ch-label">systemctl</div><h2>Now vs next boot: enable, status and lists</h2></div>
+  <div class="ch-bar"></div>
+  <p><b>This is the most important idea in systemctl.</b> <code>start</code>/<code>stop</code> control what is running <b>right now</b>. <code>enable</code>/<code>disable</code> control what starts <b>at the next boot</b>. Neither pair touches the other.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=222">systemd basics · 3:42</a></div>
+  <div class="story"><p><code>start</code> is <b>switching the lamp on</b>. <code>enable</code> is <b>setting the timer</b> so it switches itself on every evening. You can do one without the other.</p></div>
+  <div class="tbl"><table>
+    <tr><th>Command</th><th>Affects right now</th><th>Affects next boot</th></tr>
+    <tr><td><code>start</code> / <code>stop</code></td><td>Yes</td><td>No</td></tr>
+    <tr><td><code>enable</code> / <code>disable</code></td><td>No</td><td>Yes</td></tr>
+    <tr><td><code>enable --now</code> / <code>disable --now</code></td><td>Yes</td><td>Yes</td></tr>
+  </table></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Makes nginx start automatically at every boot, then confirms it.</p>
+    <div class="code"><pre><code>sudo systemctl enable nginx
+systemctl is-enabled nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>enable</dt><dd>creates a <b>shortcut (symlink)</b> from the recipe into the boot list, so systemd finds it at start-up</dd><dt>is-enabled</dt><dd>answers <code>enabled</code> or <code>disabled</code></dd></dl>
+    <p class="result">Undo it with <code>sudo systemctl disable nginx</code>, which removes the shortcut.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=252">systemd basics · 4:12</a><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=145">systemctl deep dive · 2:25</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Does both jobs in one go. Line 1: start at boot <b>and</b> start now. Line 2: don't start at boot <b>and</b> stop now.</p>
+    <div class="code"><pre><code>sudo systemctl enable --now nginx
+sudo systemctl disable --now nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=230">systemctl deep dive · 3:50</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Checking on a service</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>The full health report: whether it's loaded, whether it's running, its process number, its memory use, and its latest log lines.</p>
+    <div class="code"><pre><code>systemctl status ssh</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result">Press <kbd>q</kbd> to get back to the prompt.</p>
+    <div class="foot"><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=82">systemctl deep dive · 1:22</a><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=280">systemd basics · 4:40</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>A one-word answer: <code>active</code> or <code>inactive</code>. Perfect for scripts.</p>
+    <div class="code"><pre><code>systemctl is-active nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=205">systemctl deep dive · 3:25</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Listing services</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Line 1 lists every service in any state. Line 2 lists only the running ones. Line 3 lists only the broken ones, which is the fastest way to find trouble.</p>
+    <div class="code"><pre><code>systemctl list-units --type=service --all
+systemctl list-units --type=service --state=running
+systemctl list-units --type=service --state=failed</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>list-units</dt><dd>list what systemd is managing</dd><dt>--type=service</dt><dd>only services (not timers, sockets…)</dd><dt>--all</dt><dd>include stopped and failed ones</dd><dt>--state=running</dt><dd>filter by state</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=171">systemctl deep dive · 2:51</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Lists every recipe installed on the machine, and whether each is enabled.</p>
+    <div class="code"><pre><code>systemctl list-unit-files</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=167">systemd basics · 2:47</a></div>
+  </div>
+</section>
+
+<!-- ============ 08 MACHINE ============ -->
+<section class="chapter" id="machine" style="--hue:var(--c8)">
+  <div class="ch-head"><div class="ch-num">08</div><div class="ch-label">systemctl</div><h2>Controlling the whole machine</h2></div>
+  <div class="ch-bar"></div>
+  <p><code>systemctl</code> can also control the computer itself. These need <code>sudo</code>.</p>
+  <div class="note careful"><span class="k">Careful</span><p>These affect <b>every user and every service</b> on the machine at once. Be sure before you run them on a shared server.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Restart the whole computer.</p>
+    <div class="code"><pre><code>sudo systemctl reboot</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shut the computer down.</p>
+    <div class="code"><pre><code>sudo systemctl poweroff</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Switch to <b>rescue mode</b>: a bare-minimum mode, for one person, used to repair a broken system.</p>
+    <div class="code"><pre><code>sudo systemctl rescue</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Put the computer to sleep.</p>
+    <div class="code"><pre><code>sudo systemctl suspend</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="foot"><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=256">systemctl deep dive · 4:16</a><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=278">systemctl deep dive · 4:38</a></div>
+  </div>
+</section>
+
+<!-- ============ 09 LOGS ============ -->
+<section class="chapter" id="logs" style="--hue:var(--c10)">
+  <div class="ch-head"><div class="ch-num">09</div><div class="ch-label">Logs</div><h2>Reading the diary: logs</h2></div>
+  <div class="ch-bar"></div>
+  <p>When something breaks, <b>read the logs first</b>. Linux keeps two kinds of diary: the <b>systemd journal</b>, which you read with <code>journalctl</code>, and plain text files in <b><code>/var/log</code></b>. Many services, nginx included, write to both.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=377">systemd basics · 6:17</a><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=366">systemctl deep dive · 6:06</a></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows everything one service has written in the journal.</p>
+    <div class="code"><pre><code>journalctl -u nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>journalctl</dt><dd>"journal control": the journal reader</dd><dt>-u nginx</dt><dd>only this <b>u</b>nit (service)</dd></dl>
+    <p class="result">Use the arrow keys to scroll and <kbd>q</kbd> to quit. Each line shows the time, the computer's name, the service, and its message, which might be a success, a warning or an error.</p>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows new log lines <b>live</b> as they happen, like watching a ticker. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop.</p>
+    <div class="code"><pre><code>journalctl -fu nginx</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>-f</dt><dd>"follow": keep showing new lines</dd><dt>u nginx</dt><dd>for this service (<code>-fu</code> is <code>-f</code> and <code>-u</code> squeezed together)</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=384">systemctl deep dive · 6:24</a></div>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Narrows the diary down. Line 1: only since the last boot. Line 2: only today. Line 3: since yesterday, for SSH. Line 4: <b>only errors</b>, which hides the noise.</p>
+    <div class="code"><pre><code>journalctl -u nginx -b
+journalctl -u nginx --since today
+journalctl --since yesterday -u ssh
+journalctl -p err -u ssh</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>-b</dt><dd>since the last <b>b</b>oot</dd><dt>--since</dt><dd>from a point in time: <code>today</code>, <code>yesterday</code>, or a date</dd><dt>-p err</dt><dd><b>p</b>riority "error" and worse only</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=403">systemd basics · 6:43</a><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=392">systemctl deep dive · 6:32</a></div>
+  </div>
+  <h3><span class="dot"></span>Plain log files in /var/log</h3>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Line 1 prints nginx's own error diary. Line 2 follows it live.</p>
+    <div class="code"><pre><code>cat /var/log/nginx/error.log
+tail -f /var/log/nginx/error.log</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>cat</dt><dd>print the whole file</dd><dt>tail -f</dt><dd>show the end of the file and keep following it</dd></dl>
+    <div class="foot"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=397">Filesystem · 6:37</a></div>
+  </div>
+</section>
+
+<!-- ============ 10 CASE ============ -->
+<section class="chapter" id="case" style="--hue:var(--c1)">
+  <div class="ch-head"><div class="ch-num">10</div><div class="ch-label">Putting it together</div><h2>Detective story: the broken website</h2></div>
+  <div class="ch-bar"></div>
+  <p>A company website, served by nginx, is down. Watch how each question points to one folder or one command, and how the clues lead to the answer. <b>We never search blindly.</b></p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=107">Filesystem · 1:47</a></div>
+  <ol class="steps">
+    <li><b>Clue 1: is nginx even installed?</b> Programs live in <code>bin</code> folders, so ask where it is.
+      <div class="cmd"><div class="code"><pre><code>which nginx          <span class="c"># /usr/sbin/nginx  → installed</span></code></pre><button class="copy" type="button">Copy</button></div><div class="foot"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=180">Filesystem · 3:00</a></div></div></li>
+    <li><b>Clue 2: is it running?</b> Look for its process, or ask the stage manager.
+      <div class="cmd"><div class="code"><pre><code>pgrep nginx              <span class="c"># numbers printed → running</span>
+systemctl status nginx   <span class="c"># same answer, plus recent errors</span></code></pre><button class="copy" type="button">Copy</button></div><div class="foot"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=223">Filesystem · 3:43</a></div></div></li>
+    <li><b>Clue 3: are its settings wrong?</b> Settings live in <code>/etc</code>. The site's config in <code>/etc/nginx/sites-available/</code> says the website files should be in <code>/var/www/html</code>. That looks fine. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=365">Filesystem · 6:05</a></li>
+    <li><b>Clue 4: what does the diary say?</b> Logs live in <code>/var/log</code>.
+      <div class="cmd"><div class="code"><pre><code>cat /var/log/nginx/error.log   <span class="c"># "can't find files in /var/www/html"</span>
+ls /var/www/html               <span class="c"># … it's empty!</span></code></pre><button class="copy" type="button">Copy</button></div><div class="foot"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=397">Filesystem · 6:37</a></div></div></li>
+    <li><b>The answer:</b> someone uploaded the website into <b>their own home folder</b>, <code>/home/them/</code>, instead of <code>/var/www/html</code>. Copy the files to the right place, refresh, and the site is back. <a class="watch" href="https://youtu.be/sYK_cMxcn18?t=417">Filesystem · 6:57</a></li>
+  </ol>
+  <div class="note careful"><span class="k">Lucky escape</span><p>If they had uploaded it to <code>/tmp</code>, it could have been wiped at the next restart and lost for good.</p><div class="watchrow" style="margin:6px 0 0"><a class="watch" href="https://youtu.be/sYK_cMxcn18?t=438">Filesystem · 7:18</a></div></div>
+  <p>The pattern to remember: <b>installed → running → configured → logs</b>.</p>
+</section>
+
+<!-- ============ 11 CHEAT ============ -->
+<section class="chapter" id="cheat" style="--hue:var(--c12)">
+  <div class="ch-head"><div class="ch-num">11</div><div class="ch-label">Keep this handy</div><h2>Good habits and a cheat sheet</h2></div>
+  <div class="ch-bar"></div>
+  <h3><span class="dot"></span>Good habits</h3>
+  <p>Tick them off as they become second nature. Your ticks are saved in this browser.</p>
+  <p class="progress" id="prog" aria-live="polite"></p>
+  <ul class="check" id="checks">
+    <li><label><input type="checkbox" id="h1"><span><b>Check <code>status</code> before and after</b> every change, to be sure the service really came up</span></label></li>
+    <li><label><input type="checkbox" id="h2"><span><b>Prefer <code>reload</code> over <code>restart</code></b> for small config changes; <code>reload-or-restart</code> is a safe default</span></label></li>
+    <li><label><input type="checkbox" id="h3"><span><b>Use <code>enable</code>/<code>disable</code></b> to control boot, and <code>--now</code> to also act straight away</span></label></li>
+    <li><label><input type="checkbox" id="h4"><span><b>Run services as a normal user</b> (<code>User=</code>, <code>Group=</code>), never root, and keep unit files' permissions tight</span></label></li>
+    <li><label><input type="checkbox" id="h5"><span><b>Read the logs regularly</b>, and set up log rotation and monitoring</span></label></li>
+    <li><label><input type="checkbox" id="h6"><span><b>Write unit files for your own apps</b>, so they start at boot and restart if they crash</span></label></li>
+    <li><label><input type="checkbox" id="h7"><span><b>Run <code>daemon-reload</code></b> after every unit-file edit</span></label></li>
+  </ul>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/xmpflzFZQF4?t=429">systemd basics · 7:09</a><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=414">systemctl deep dive · 6:54</a></div>
+
+  <h3><span class="dot"></span>Cheat sheet</h3>
+  <div class="tbl"><table>
+    <tr><th>I want to…</th><th>Type</th></tr>
+    <tr><td>Find where a program lives</td><td><code>which nginx</code></td></tr>
+    <tr><td>Check if a program is running</td><td><code>pgrep nginx</code></td></tr>
+    <tr><td>Go to my home folder</td><td><code>cd ~</code></td></tr>
+    <tr><td>See a service's full health</td><td><code>systemctl status nginx</code></td></tr>
+    <tr><td>Start / stop it now</td><td><code>sudo systemctl start nginx</code> / <code>stop nginx</code></td></tr>
+    <tr><td>Restart / reload it</td><td><code>sudo systemctl restart nginx</code> / <code>reload nginx</code></td></tr>
+    <tr><td>Reload safely</td><td><code>sudo systemctl reload-or-restart nginx</code></td></tr>
+    <tr><td>Start at boot / don't</td><td><code>sudo systemctl enable nginx</code> / <code>disable nginx</code></td></tr>
+    <tr><td>Enable and start now</td><td><code>sudo systemctl enable --now nginx</code></td></tr>
+    <tr><td>One-word "is it running?"</td><td><code>systemctl is-active nginx</code></td></tr>
+    <tr><td>One-word "starts at boot?"</td><td><code>systemctl is-enabled nginx</code></td></tr>
+    <tr><td>List running services</td><td><code>systemctl list-units --type=service --state=running</code></td></tr>
+    <tr><td>List broken services</td><td><code>systemctl list-units --type=service --state=failed</code></td></tr>
+    <tr><td>Read a service's recipe</td><td><code>systemctl cat nginx</code></td></tr>
+    <tr><td>Apply recipe edits</td><td><code>sudo systemctl daemon-reload</code></td></tr>
+    <tr><td>Read a service's logs</td><td><code>journalctl -u nginx</code></td></tr>
+    <tr><td>Follow logs live</td><td><code>journalctl -fu nginx</code></td></tr>
+    <tr><td>Errors only</td><td><code>journalctl -p err -u nginx</code></td></tr>
+    <tr><td>Logs since today</td><td><code>journalctl -u nginx --since today</code></td></tr>
+    <tr><td>Reboot / shut down</td><td><code>sudo systemctl reboot</code> / <code>poweroff</code></td></tr>
+  </table></div>
+  <p>To go deeper, read the built-in manuals: <code>man systemctl</code>, <code>man 5 systemd.service</code> and <code>man 5 systemd.unit</code>. Press <kbd>q</kbd> to leave a manual.</p>
+  <div class="watchrow"><a class="watch" href="https://youtu.be/8C3pUxMAxCA?t=453">systemctl deep dive · 7:33</a></div>
+</section>
+
+<!-- ============ A VIDEOS ============ -->
+<section class="chapter" id="videos" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">A</div><div class="ch-label">Appendix</div><h2>The videos, one by one</h2></div>
+  <div class="ch-bar"></div>
+  <p>Here is every source video: what it's about, the key takeaways, and a full timeline. Tap any time to open the video at that exact moment.</p>
+  <div class="vtools"><button type="button" class="vtoggle" id="vtoggle">Collapse all</button><span>3 videos · about 26 minutes in total</span></div>
+  <div class="vids">
+
+<details class="vdet" open style="--hue:var(--c9)">
+<summary><span class="vnum">1</span><span class="vtitle"><b>The Linux File System For Complete Beginners (In 9 Minutes)</b><small>StackMonsters · 9:00 · English</small></span></summary>
+<div class="vbody">
+<p>Teaches every top-level folder by following an administrator who debugs a broken company website on a Linux server. Each step of the investigation introduces a new folder.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>One tree from <code>/</code>; no drive letters. Extra disks are mounted under <code>/media</code> and <code>/mnt</code>.</li><li><code>/</code> is the top; <code>/root</code> is only the admin's home.</li><li>Programs live in <code>bin</code>, settings in <code>/etc</code>, changing data and logs in <code>/var</code>, running processes in <code>/proc</code>.</li><li>Almost everything is a file, so the same commands work on everything.</li><li>Ask "what kind of thing am I looking for?" and you'll know where to look.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=0">0:00</a></td><td>Why the Linux filesystem is so confusing</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=39">0:39</a></td><td>Everything lives in one tree: <code>/</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=51">0:51</a></td><td>Mounting USB sticks and disks: <code>/media</code> and <code>/mnt</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=70">1:10</a></td><td>Your home folder and <code>~</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=89">1:29</a></td><td>The root user and <code>/root</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=107">1:47</a></td><td>The case: a broken nginx website</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=117">1:57</a></td><td><code>/bin</code>: where programs live</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=131">2:11</a></td><td><code>/sbin</code> and <code>/lib</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=142">2:22</a></td><td>Why <code>/usr</code> has its own bin</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=165">2:45</a></td><td><code>/usr/local</code> and <code>/opt</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=180">3:00</a></td><td><code>$PATH</code> and <code>which</code>: is nginx installed?</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=223">3:43</a></td><td>Processes: is nginx running? (<code>pgrep</code>)</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=240">4:00</a></td><td><code>/proc</code>: a folder for every process</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=264">4:24</a></td><td>The zero-byte file that prints pages</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=289">4:49</a></td><td><code>/dev</code> and <code>/sys</code>: even hardware is a file</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=320">5:20</a></td><td>Why everything is a file</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=332">5:32</a></td><td>Still down: settings live in <code>/etc</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=365">6:05</a></td><td>Checking the nginx config</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=379">6:19</a></td><td><code>/var</code> and the logs</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=397">6:37</a></td><td>The answer in <code>error.log</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=417">6:57</a></td><td>Found the website in <code>/home</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=438">7:18</a></td><td>Why <code>/tmp</code> can lose your files</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=451">7:31</a></td><td>The one question that finds anything</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=473">7:53</a></td><td><code>/tmp</code>, <code>/media</code>, <code>/mnt</code> and <code>/boot</code></td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=485">8:05</a></td><td>The Filesystem Hierarchy Standard</td></tr>
+<tr><td><a href="https://youtu.be/sYK_cMxcn18?t=503">8:23</a></td><td>Your challenge: <code>cd /</code>, <code>ls</code>, guess, check</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c4)">
+<summary><span class="vnum">2</span><span class="vtitle"><b>systemd Service Management: Start, Stop &amp; Control Services on Linux</b><small>CodeLucky · 8:18 · English</small></span></summary>
+<div class="vbody">
+<p>A slide-based beginner tutorial on what systemd is, how unit files work, and the core systemctl commands for starting, stopping, enabling, checking and logging services.</p>
+<p class="vk">Key takeaways</p>
+<ul><li>systemd is the init system and service manager. It starts services in parallel for a faster boot.</li><li>Unit files come in types: <code>.service</code>, <code>.socket</code>, <code>.target</code>, <code>.timer</code>, <code>.mount</code>, <code>.device</code>.</li><li><code>enable</code> creates a symlink for boot; it doesn't change whether the service is running now.</li><li>Reload is less disruptive than restart; <code>reload-or-restart</code> is often the safest.</li><li>Use <code>journalctl -u</code> with <code>-f</code>, <code>-b</code> and <code>--since</code> for logs.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=0">0:00</a></td><td>Managing services with systemd</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=19">0:19</a></td><td>What systemd is; replacing SysV init; parallel start-up</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=55">0:55</a></td><td>Diagram: systemd managing services, targets, sockets, timers</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=62">1:02</a></td><td>Unit files and their types</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=89">1:29</a></td><td>Example service file: <code>[Unit]</code>, <code>[Service]</code> (Type=forking, ExecStart/Stop)</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=110">1:50</a></td><td><code>Restart=on-failure</code>; <code>[Install] WantedBy=multi-user.target</code></td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=120">2:00</a></td><td>Basic systemctl commands: start, stop, restart</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=141">2:21</a></td><td>reload, enable, disable, status, is-active, is-enabled</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=167">2:47</a></td><td>list-units, list-unit-files, cat</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=179">2:59</a></td><td>Starting and stopping Apache; "active (running)" vs "inactive (dead)"</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=222">3:42</a></td><td>Enabling and disabling: symlinks; doesn't affect the current state</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=252">4:12</a></td><td>Example: enable / disable nginx, check with is-enabled</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=279">4:39</a></td><td>Checking service status</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=318">5:18</a></td><td>Restarting vs reloading</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=345">5:45</a></td><td>try-restart and reload-or-restart</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=377">6:17</a></td><td>Viewing logs: <code>journalctl -u</code>, <code>-f</code></td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=403">6:43</a></td><td><code>-b</code> (since boot), <code>--since today</code>; reading a log example</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=429">7:09</a></td><td>Best practices: check status, prefer reload</td></tr>
+<tr><td><a href="https://youtu.be/xmpflzFZQF4?t=456">7:36</a></td><td>Least privilege with <code>User=</code>/<code>Group=</code>; log rotation and monitoring</td></tr>
+</table></div>
+</div></details>
+
+<details class="vdet" open style="--hue:var(--c6)">
+<summary><span class="vnum">3</span><span class="vtitle"><b>systemctl Command: Master Linux Service Management with systemd</b><small>CodeLucky · 7:58 · English</small></span></summary>
+<div class="vbody">
+<p>A follow-up that goes further with systemctl: filtering service lists, the <code>--now</code> shortcut, controlling the whole machine, <code>Type=simple</code> service files, and log filters.</p>
+<p class="vk">Key takeaways</p>
+<ul><li><code>enable --now</code> and <code>disable --now</code> combine two steps in one.</li><li>Filter lists with <code>--type=service</code> and <code>--state=running</code>.</li><li><code>is-active</code> is made for scripts.</li><li>systemctl can reboot, power off, enter rescue mode and suspend. Be careful: these affect everyone.</li><li>Custom unit files go in <code>/etc/systemd/system/</code>. Use <code>Type=simple</code> for modern apps.</li><li><code>journalctl -p err</code> shows errors only.</li></ul>
+<div class="tbl"><table><tr><th>Time</th><th>What's covered</th></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=0">0:00</a></td><td>Introduction to systemctl</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=32">0:32</a></td><td>What systemd is</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=50">0:50</a></td><td>Features: parallel start, on-demand activation, dependencies, journald, state tracking</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=67">1:07</a></td><td>Basic usage: <code>systemctl status ssh</code></td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=97">1:37</a></td><td>Starting and stopping services</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=112">1:52</a></td><td>Restart and reload (nginx)</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=145">2:25</a></td><td>Enable and disable (MySQL)</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=171">2:51</a></td><td>Listing services: <code>--all</code>, <code>--state=running</code></td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=205">3:25</a></td><td><code>is-active</code>, useful in scripts</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=230">3:50</a></td><td><code>enable --now</code> / <code>disable --now</code></td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=256">4:16</a></td><td>System management: reboot, poweroff</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=278">4:38</a></td><td>rescue, suspend; affects all users</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=294">4:54</a></td><td>Service files and where they live</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=318">5:18</a></td><td>Example file: <code>Description</code>, <code>After</code></td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=333">5:33</a></td><td><code>Type=simple</code>, <code>ExecStart</code>, <code>Restart=on-failure</code>, <code>WantedBy</code></td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=366">6:06</a></td><td>Viewing logs: <code>journalctl -u</code></td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=384">6:24</a></td><td>Follow live: <code>journalctl -fu</code></td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=392">6:32</a></td><td><code>--since yesterday</code>; <code>-p err</code></td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=414">6:54</a></td><td>Best practices</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=430">7:10</a></td><td>Key takeaways</td></tr>
+<tr><td><a href="https://youtu.be/8C3pUxMAxCA?t=453">7:33</a></td><td>Further reading: man pages</td></tr>
+</table></div>
+</div></details>
+
+  </div>
+</section>
+
+<!-- ============ B WORDS ============ -->
+<section class="chapter" id="words" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">B</div><div class="ch-label">Appendix</div><h2>Word list</h2></div>
+  <div class="ch-bar"></div>
+  <dl class="glossary">
+    <dt>Boot</dt><dd>The computer starting up.</dd>
+    <dt>Command</dt><dd>One typed instruction to the computer.</dd>
+    <dt>Daemon</dt><dd>An old word for a background program; the "d" in <code>sshd</code>, <code>journald</code>.</dd>
+    <dt>Directory</dt><dd>Another word for folder.</dd>
+    <dt>Enable</dt><dd>Make a service start automatically at boot.</dd>
+    <dt>FHS</dt><dd>Filesystem Hierarchy Standard: the shared folder layout of Linux.</dd>
+    <dt>Journal</dt><dd>systemd's central logbook, read with <code>journalctl</code>.</dd>
+    <dt>Kernel</dt><dd>The core of Linux.</dd>
+    <dt>Log</dt><dd>A diary file where programs write what happened.</dd>
+    <dt>Mount</dt><dd>Attach a disk to a folder in the tree.</dd>
+    <dt>PATH</dt><dd>The list of folders Linux searches when you type a command.</dd>
+    <dt>PID</dt><dd>Process ID: the number of a running program.</dd>
+    <dt>Process</dt><dd>A program that is currently running.</dd>
+    <dt>Root</dt><dd>Two meanings: <code>/</code>, the top of the tree, and the administrator account.</dd>
+    <dt>Service</dt><dd>A program that runs in the background, such as a web server.</dd>
+    <dt>Symlink</dt><dd>A shortcut that points to another file.</dd>
+    <dt>systemctl</dt><dd>The command you use to control services through systemd.</dd>
+    <dt>systemd</dt><dd>The first program that starts, and the manager of all services.</dd>
+    <dt>Unit file</dt><dd>A recipe telling systemd how to run something.</dd>
+  </dl>
+</section>
+</main>
+</div>
+<footer>Built from 3 videos: StackMonsters' <i>The Linux File System For Complete Beginners</i>, and CodeLucky's <i>systemd Service Management</i> and <i>systemctl Command</i>. The <code>daemon-reload</code> step and the <code>--state=failed</code> filter are additions that aren't in the videos.</footer>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var code = btn.parentElement.querySelector('code').innerText;
+    var done = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function(){ selectCode(btn); });
+    } else { selectCode(btn); }
+  });
+});
+function selectCode(btn){
+  var el = btn.parentElement.querySelector('code');
+  var r = document.createRange(); r.selectNodeContents(el);
+  var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  btn.textContent = 'Selected: press Ctrl+C';
+}
+(function(){
+  var boxes = document.querySelectorAll('#checks input');
+  var prog = document.getElementById('prog');
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('sdb-checks') || '{}'); } catch(e) {}
+  function render(){
+    var n = 0; boxes.forEach(function(b){ if (b.checked) n++; });
+    prog.innerHTML = '<b>' + n + ' of ' + boxes.length + '</b> habits ticked';
+  }
+  boxes.forEach(function(b){
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', function(){
+      saved[b.id] = b.checked;
+      try { localStorage.setItem('sdb-checks', JSON.stringify(saved)); } catch(e) {}
+      render();
+    });
+  });
+  render();
+})();
+
+(function(){
+  var t = document.getElementById('vtoggle'); if(!t) return;
+  t.addEventListener('click', function(){
+    var all = document.querySelectorAll('.vdet'); var anyOpen = false;
+    all.forEach(function(d){ if (d.open) anyOpen = true; });
+    all.forEach(function(d){ d.open = !anyOpen; });
+    t.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+  });
+})();
+</script>
