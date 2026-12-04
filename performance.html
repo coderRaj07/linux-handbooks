@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("lh-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Linux Performance Checklist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: an illustrated handbook. One reading column like a book page, a sticky contents rail on wide screens,
+   and every chapter wears its own colour so a beginner always knows where they are. */
+:root{
+  --paper:#f7f8fb; --page:#ffffff; --ink:#1c1a29; --ink-soft:#575470; --rule:#e2e1ea;
+  --code-bg:#1f1c33; --code-fg:#f4f1ff; --code-dim:#a29cc4;
+  --c0:#5b5bd6; --c1:#e0533d; --c2:#0f9b8e; --c3:#e89a1c; --c4:#3a63b8; --c5:#c2367a;
+  --c6:#2f9a4c; --c7:#8a4fcf; --c8:#d9472b; --c9:#0b84b5; --c10:#b5651d; --c11:#4a6b2f; --c12:#6c5ce7;
+  --good:#1f8a4c; --warn:#c2410c;
+  --f-display:"Gloock", "Georgia", serif;
+  --f-body:"Literata", "Iowan Old Style", "Georgia", serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12111a; --page:#1a1925; --ink:#ecebf5; --ink-soft:#a9a6c2; --rule:#2d2b3d;
+  --code-bg:#0c0b14; --code-fg:#f4f1ff; --code-dim:#8f89b3;
+  --c0:#8e8ef0; --c1:#ff7a63; --c2:#3fd0c0; --c3:#ffbe4d; --c4:#7d9df0; --c5:#ee6aa8;
+  --c6:#5fcf7d; --c7:#b58cf0; --c8:#ff7b5c; --c9:#4bbde8; --c10:#e39a52; --c11:#93c46a; --c12:#a39bf5;
+  --good:#5fcf7d; --warn:#ff9a62; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12111a; --page:#1a1925; --ink:#ecebf5; --ink-soft:#a9a6c2; --rule:#2d2b3d;
+  --code-bg:#0c0b14; --code-fg:#f4f1ff; --code-dim:#8f89b3;
+  --c0:#8e8ef0; --c1:#ff7a63; --c2:#3fd0c0; --c3:#ffbe4d; --c4:#7d9df0; --c5:#ee6aa8;
+  --c6:#5fcf7d; --c7:#b58cf0; --c8:#ff7b5c; --c9:#4bbde8; --c10:#e39a52; --c11:#93c46a; --c12:#a39bf5;
+  --good:#5fcf7d; --warn:#ff9a62; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17.5px;line-height:1.7;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:40px}
+@media (min-width:1100px){.wrap{grid-template-columns:250px minmax(0,1fr)}}
+main{min-width:0;max-width:760px}
+
+/* ---- Cover ---- */
+.cover{max-width:1180px;margin:0 auto;padding-block:56px 40px;display:grid;gap:28px}
+.cover .spines{display:flex;gap:6px;height:14px}
+.cover .spines span{flex:1;border-radius:4px}
+.cover .kicker{font-family:var(--f-mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.cover h1{font-family:var(--f-display);font-weight:400;font-size:clamp(42px,7vw,80px);line-height:1.02;margin:0;text-wrap:balance;max-width:14ch}
+.cover h1 em{font-style:normal;color:var(--c1)}
+.cover .lede{font-size:20px;max-width:58ch;color:var(--ink-soft);margin:0}
+.cover .meta{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-family:var(--f-mono);font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--rule);background:var(--page);color:var(--ink-soft)}
+
+/* ---- Contents rail ---- */
+nav.toc{font-size:14.5px;line-height:1.45}
+nav.toc details{background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:12px 16px}
+nav.toc summary{cursor:pointer;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+nav.toc ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+nav.toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;padding:5px 8px;border-radius:8px}
+nav.toc a:hover,nav.toc a:focus-visible{background:color-mix(in srgb,var(--hue) 14%,transparent);outline:none}
+nav.toc .n{font-family:var(--f-mono);font-size:12px;color:var(--hue);min-width:22px;font-weight:600}
+@media (min-width:1100px){nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto}}
+
+/* ---- Chapters ---- */
+.chapter{--hue:var(--c0);padding-block:48px 8px;border-top:1px solid var(--rule)}
+.chapter:first-of-type{border-top:0;padding-top:8px}
+.ch-head{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:end;margin-bottom:22px}
+.ch-num{font-family:var(--f-display);font-size:88px;line-height:.8;color:var(--hue)}
+.ch-label{font-family:var(--f-mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hue);font-weight:600}
+.ch-head h2{grid-column:1 / -1;font-family:var(--f-display);font-weight:400;font-size:clamp(32px,4.6vw,46px);line-height:1.08;margin:6px 0 0;text-wrap:balance}
+.ch-bar{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--hue) 0 34%,color-mix(in srgb,var(--hue) 30%,transparent) 34% 100%);margin-bottom:26px}
+h3{font-family:var(--f-body);font-weight:700;font-size:22px;line-height:1.3;margin:38px 0 10px;text-wrap:balance}
+h3 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--hue);margin-right:10px;vertical-align:middle;position:relative;top:-2px}
+p{margin:0 0 14px;max-width:66ch}
+ul,ol{margin:0 0 16px;padding-left:22px;max-width:64ch}
+li{margin-bottom:6px}
+code{font-family:var(--f-mono);font-size:.86em;background:color-mix(in srgb,var(--hue) 12%,transparent);padding:1px 6px;border-radius:6px}
+.learn{background:color-mix(in srgb,var(--hue) 10%,var(--page));border:1px solid color-mix(in srgb,var(--hue) 30%,transparent);border-radius:16px;padding:16px 20px;margin-bottom:24px}
+.learn b{display:block;font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--hue);margin-bottom:6px}
+.learn ul{margin:0}
+
+/* Story / analogy panel */
+.story{position:relative;border-radius:16px;padding:18px 22px 18px 58px;margin:20px 0;background:var(--page);border:1px solid var(--rule)}
+.story::before{content:"\201C";position:absolute;left:16px;top:6px;font-family:var(--f-display);font-size:58px;color:var(--hue);line-height:1}
+.story p:last-child{margin-bottom:0}
+
+/* Callouts */
+.note{border-radius:14px;padding:14px 18px;margin:18px 0;border:1px solid}
+.note p:last-child{margin-bottom:0}
+.note .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:4px}
+.note.careful{background:color-mix(in srgb,var(--warn) 9%,var(--page));border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.note.careful .k{color:var(--warn)}
+.note.tip{background:color-mix(in srgb,var(--good) 9%,var(--page));border-color:color-mix(in srgb,var(--good) 40%,transparent)}
+.note.tip .k{color:var(--good)}
+
+/* ---- Command card: plain words FIRST, then the command ---- */
+.cmd{background:var(--page);border:1px solid var(--rule);border-radius:16px;margin:18px 0 22px;overflow:hidden}
+.cmd .does{padding:16px 20px 12px;margin:0;max-width:none}
+.cmd .does .tag{display:inline-block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#fff;background:var(--hue);padding:3px 9px;border-radius:6px;margin-right:8px;vertical-align:2px}
+.cmd .where{display:inline-block;font-family:var(--f-mono);font-size:11.5px;padding:3px 9px;border-radius:6px;border:1px solid var(--rule);color:var(--ink-soft);vertical-align:2px;margin-left:4px}
+.cmd .code{position:relative;background:var(--code-bg)}
+.cmd pre{margin:0;padding:16px 92px 16px 20px;overflow-x:auto;color:var(--code-fg);font-family:var(--f-mono);font-size:14.5px;line-height:1.6}
+.cmd pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.cmd pre .c{color:var(--code-dim)}
+.copy{position:absolute;top:10px;right:10px;font-family:var(--f-mono);font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #4a4566;background:#2c2846;color:#f4f1ff;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#3a3560;outline:2px solid var(--hue);outline-offset:1px}
+.parts{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 16px;margin:0;padding:14px 20px;border-top:1px solid var(--rule);font-size:15.5px;line-height:1.5}
+.parts dt{font-family:var(--f-mono);font-size:13.5px;color:var(--hue);font-weight:600;overflow-wrap:anywhere}
+.parts dd{margin:0;min-width:0}
+.cmd .result{margin:0;padding:12px 20px;border-top:1px solid var(--rule);font-size:15.5px;max-width:none}
+.cmd .foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 20px 14px;border-top:1px solid var(--rule)}
+.watch{font-family:var(--f-mono);font-size:12.5px;text-decoration:none;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--hue) 14%,transparent);color:var(--ink)}
+.watch::before{content:"\25B6";font-size:9px;margin-right:7px;color:var(--hue);vertical-align:1px}
+.watch:hover,.watch:focus-visible{background:color-mix(in srgb,var(--hue) 26%,transparent);outline:none}
+.watchrow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+
+/* Diagrams */
+.figure{background:var(--page);border:1px solid var(--rule);border-radius:16px;padding:18px;margin:20px 0;overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:520px}
+.figure figcaption{font-size:14px;color:var(--ink-soft);margin-top:10px}
+
+/* Tables */
+.tbl{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--rule);border-radius:14px;background:var(--page)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+
+/* Checklist */
+.check{list-style:none;padding:0;display:grid;gap:8px;max-width:none}
+.check label{display:flex;gap:12px;align-items:flex-start;background:var(--page);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--hue);flex:none}
+.check input:checked + span{text-decoration:line-through;color:var(--ink-soft)}
+.progress{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);margin:6px 0 14px}
+.progress b{color:var(--hue)}
+
+/* Video index */
+.vids{display:grid;gap:14px}
+.vid{background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:14px 18px}
+.vid h4{margin:0 0 2px;font-size:17px;line-height:1.35}
+.vid .by{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft);margin-bottom:8px}
+.vid .stamps{display:flex;flex-wrap:wrap;gap:6px}
+.vid .stamps a{font-size:13.5px;text-decoration:none;padding:3px 9px;border-radius:8px;border:1px solid var(--rule)}
+.vid .stamps a b{font-family:var(--f-mono);font-size:12px;color:var(--hue);margin-right:6px}
+.vid .stamps a:hover,.vid .stamps a:focus-visible{border-color:var(--hue);outline:none}
+
+.glossary{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:8px 20px;font-size:16px}
+.glossary dt{font-weight:700}
+.glossary dd{margin:0;min-width:0}
+@media (max-width:560px){.glossary,.parts{grid-template-columns:1fr}.parts dd{margin-bottom:6px}.ch-num{font-size:64px}body{font-size:16.5px}}
+footer{max-width:760px;margin:40px auto 0;color:var(--ink-soft);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.cmd,.story,.note{transition:border-color .2s}}
+
+/* Seven-layer stack with the Watching column */
+.layers{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px;margin:22px 0}
+.layers figcaption{grid-column:1 / -1;font-size:14px;color:var(--ink-soft)}
+.lstack{display:grid;gap:8px;min-width:0}
+.incoming{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft);text-align:center;padding-bottom:4px}
+.incoming::after{content:"";display:block;width:2px;height:18px;margin:6px auto 0;background:var(--ink-soft);opacity:.5}
+.layer{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--page);border:1px solid var(--rule);border-left:6px solid var(--hue);border-radius:12px;padding:10px 14px}
+.layer:hover,.layer:focus-visible{background:color-mix(in srgb,var(--hue) 10%,var(--page));outline:none}
+.layer .ln{width:30px;height:30px;border-radius:50%;background:var(--hue);color:#fff;font-family:var(--f-mono);font-weight:600;font-size:14px;display:grid;place-items:center}
+.layer .lt{display:grid;min-width:0}
+.layer .lt b{font-size:16px}
+.layer .lt span{font-size:14px;color:var(--ink-soft);line-height:1.4}
+.layer em,.watcher em{font-style:normal;font-family:var(--f-mono);font-size:12px;color:var(--hue);white-space:nowrap}
+.core{text-align:center;font-weight:700;padding:14px;border-radius:12px;border:2px solid var(--c1);background:color-mix(in srgb,var(--c1) 12%,var(--page))}
+.watcher{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);border-radius:14px;padding:16px;border:1px dashed var(--hue);background:color-mix(in srgb,var(--hue) 9%,var(--page));margin-top:36px}
+.watcher b{font-size:18px;color:var(--hue)}
+.watcher small{font-size:13px;color:var(--ink-soft)}
+.watcher ul{list-style:none;padding:0;margin:6px 0;display:grid;gap:8px;font-size:14px}
+.watcher ul li{margin:0;padding-left:16px;position:relative}
+.watcher ul li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--hue)}
+.watcher em{margin-top:auto}
+@media (max-width:640px){.layers{grid-template-columns:1fr}.watcher{margin-top:0}.layer{grid-template-columns:30px minmax(0,1fr)}.layer em{grid-column:2}}
+
+/* Per-video details */
+.vtools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px;font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft)}
+.vtoggle{font-family:var(--f-mono);font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--page);color:var(--ink);cursor:pointer}
+.vtoggle:hover,.vtoggle:focus-visible{border-color:var(--c0);outline:none}
+.vgroup{margin:20px 0 4px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--c9) 9%,var(--page));border:1px solid color-mix(in srgb,var(--c9) 30%,transparent);font-size:15.5px;max-width:none}
+.vdet{background:var(--page);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.vdet summary{display:flex;gap:14px;align-items:center;padding:14px 18px;cursor:pointer;list-style:none}
+.vdet summary::-webkit-details-marker{display:none}
+.vdet summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);font-size:20px;color:var(--hue)}
+.vdet[open] summary::after{content:"\2212"}
+.vdet summary:focus-visible{outline:2px solid var(--hue);outline-offset:-2px}
+.vnum{flex:none;width:36px;height:36px;border-radius:10px;background:var(--hue);color:#fff;font-family:var(--f-mono);font-weight:600;display:grid;place-items:center}
+.vtitle{display:grid;min-width:0}
+.vtitle b{font-size:17px;line-height:1.35}
+.vtitle small{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft)}
+.vbody{padding:0 18px 16px;border-top:1px solid var(--rule)}
+.vbody > p:first-child{margin-top:14px}
+.vk{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--hue);font-weight:600;margin:14px 0 6px}
+.vbody .tbl td:first-child{white-space:nowrap;width:1%}
+.vbody .tbl td:first-child a{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--hue);text-decoration:none;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--hue) 12%,transparent)}
+.vbody .tbl td:first-child a:hover,.vbody .tbl td:first-child a:focus-visible{background:color-mix(in srgb,var(--hue) 26%,transparent);outline:none}
+.vbody .tbl td code{white-space:normal}
+</style>
+<style>
+.fsmap{background:var(--page);border:1px solid var(--rule);border-radius:16px;padding:18px;margin:18px 0 24px}
+.fsroot{font-family:var(--f-mono);font-weight:600;font-size:22px;color:var(--c9);margin-bottom:12px}
+.fsroot small{font-family:var(--f-body);font-weight:400;font-size:14px;color:var(--ink-soft);margin-left:8px}
+.fsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;border-left:2px dashed var(--rule);padding-left:16px}
+.fs{display:grid;gap:3px;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--hue) 35%,transparent);background:color-mix(in srgb,var(--hue) 9%,var(--page))}
+.fs:hover,.fs:focus-visible{background:color-mix(in srgb,var(--hue) 18%,var(--page));outline:none}
+.fs b{font-family:var(--f-mono);font-size:14px;color:var(--hue);white-space:pre}
+.fs span{font-size:14px;line-height:1.4}
+.fs code{font-size:.85em}
+ol.steps{padding-left:22px;max-width:none}
+ol.steps > li{margin-bottom:14px}
+ol.steps .cmd{margin:10px 0 0}
+
+/* Light / dark toggle */
+.theme-toggle{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:50;display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12.5px;line-height:1;padding:8px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--page);color:var(--ink);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.theme-toggle:hover,.theme-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media print{.theme-toggle{display:none}}
+</style>
+<style>
+/* Performance handbook extras: example-output blocks, health markers, quiz, printable checklist */
+.out{margin:14px 0 18px;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--code-bg)}
+.out .cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--code-dim);padding:8px 16px;border-bottom:1px solid #2f2b4a}
+.out pre{margin:0;padding:12px 16px;overflow-x:auto;color:var(--code-fg);font-family:var(--f-mono);font-size:12.5px;line-height:1.55}
+.out pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.out .hl{background:color-mix(in srgb,var(--hue) 55%,transparent);border-radius:3px;color:#fff}
+.out .c{color:var(--code-dim)}
+.ok{color:var(--good);font-weight:700}
+.bad{color:var(--warn);font-weight:700}
+.star{color:var(--hue);font-weight:700}
+.tbl td:first-child code{font-weight:600}
+.legend{font-size:14px;color:var(--ink-soft);margin:-8px 0 18px}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:q;margin:16px 0}
+.quiz details{background:var(--page);border:1px solid var(--rule);border-radius:14px;min-width:0}
+.quiz summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary > span{flex:1;min-width:0}
+.quiz summary::before{counter-increment:q;content:counter(q);flex:none;width:28px;height:28px;border-radius:8px;background:var(--hue);color:#fff;font-family:var(--f-mono);font-size:13px;display:grid;place-items:center}
+.quiz summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);font-size:20px;color:var(--hue);line-height:1.2}
+.quiz details[open] summary::after{content:"\2212"}
+.quiz summary:focus-visible{outline:2px solid var(--hue);outline-offset:-2px}
+.quiz .ans{padding:12px 16px 4px 56px;border-top:1px solid var(--rule);font-size:16px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
+.btn{font-family:var(--f-mono);font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--page);color:var(--ink);cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--hue);outline:none}
+.refs li{margin-bottom:10px;overflow-wrap:anywhere}
+.refs small{color:var(--ink-soft)}
+@media print{
+  nav.toc,.copy,.btnrow{display:none}
+  body.print-one header.cover,body.print-one main > section:not(#checklist),body.print-one footer{display:none}
+  .chapter{break-inside:auto}
+}
+</style>
+<button class="theme-toggle" type="button" aria-label="Switch colour theme">☾ Dark</button>
+<header class="cover">
+  <div class="spines" aria-hidden="true">
+    <span style="background:var(--c9)"></span><span style="background:var(--c2)"></span><span style="background:var(--c1)"></span><span style="background:var(--c4)"></span><span style="background:var(--c3)"></span><span style="background:var(--c5)"></span><span style="background:var(--c7)"></span><span style="background:var(--c6)"></span><span style="background:var(--c12)"></span><span style="background:var(--c10)"></span><span style="background:var(--c8)"></span><span style="background:var(--c11)"></span>
+  </div>
+  <div class="kicker">A beginner's handbook · built from the Netflix Tech Blog</div>
+  <h1>Is this Linux server slow? <em style="color:var(--c2)">The first 60 seconds</em></h1>
+  <p class="lede">Ten standard commands, typed in about a minute, that tell you whether a server's <b>CPU</b>, <b>memory</b>, <b>disks</b> or <b>network</b> is in trouble. Based on Netflix's article <i>Linux Performance Analysis in 60,000 Milliseconds</i> (Brendan Gregg and the Netflix Performance Engineering team, 2015). No experience needed: every command is explained in plain words first, then shown, then taken apart, and every column of its output is explained.</p>
+  <div class="meta"><span class="chip">15 chapters</span><span class="chip">uptime · vmstat · iostat · sar · top</span><span class="chip">no experience needed</span></div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <details open>
+    <summary>Contents</summary>
+    <ol>
+      <li style="--hue:var(--c0)"><a href="#begin"><span class="n">00</span>Before you begin</a></li>
+      <li style="--hue:var(--c9)"><a href="#why"><span class="n">01</span>Why the first 60 seconds</a></li>
+      <li style="--hue:var(--c2)"><a href="#uptime"><span class="n">02</span>uptime: the quick pulse</a></li>
+      <li style="--hue:var(--c1)"><a href="#dmesg"><span class="n">03</span>dmesg | tail: the kernel's diary</a></li>
+      <li style="--hue:var(--c4)"><a href="#vmstat"><span class="n">04</span>vmstat 1: the one-line summary</a></li>
+      <li style="--hue:var(--c3)"><a href="#mpstat"><span class="n">05</span>mpstat: every CPU, one by one</a></li>
+      <li style="--hue:var(--c5)"><a href="#pidstat"><span class="n">06</span>pidstat: who is using the CPU</a></li>
+      <li style="--hue:var(--c7)"><a href="#iostat"><span class="n">07</span>iostat: how the disks are doing</a></li>
+      <li style="--hue:var(--c6)"><a href="#free"><span class="n">08</span>free -m: where the memory went</a></li>
+      <li style="--hue:var(--c12)"><a href="#sardev"><span class="n">09</span>sar -n DEV: network traffic</a></li>
+      <li style="--hue:var(--c10)"><a href="#sartcp"><span class="n">10</span>sar -n TCP,ETCP: connections</a></li>
+      <li style="--hue:var(--c8)"><a href="#top"><span class="n">11</span>top: the live dashboard</a></li>
+      <li style="--hue:var(--c11)"><a href="#checklist"><span class="n">12</span>Your 60-second checklist</a></li>
+      <li style="--hue:var(--c1)"><a href="#case"><span class="n">13</span>Putting it together</a></li>
+      <li style="--hue:var(--c9)"><a href="#next"><span class="n">14</span>After the first minute</a></li>
+      <li style="--hue:var(--c0)"><a href="#article"><span class="n">A</span>The article, part by part</a></li>
+      <li style="--hue:var(--c0)"><a href="#words"><span class="n">B</span>Word list</a></li>
+      <li style="--hue:var(--c0)"><a href="#quiz"><span class="n">C</span>Check yourself</a></li>
+      <li style="--hue:var(--c0)"><a href="#refs"><span class="n">D</span>References</a></li>
+    </ol>
+  </details>
+</nav>
+
+<main>
+
+<!-- ============ 00 ============ -->
+<section class="chapter" id="begin" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">00</div><div class="ch-label">Start here</div><h2>Before you begin: the parts of a server</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>The six things that can make a server slow, in plain words</li><li>How to read a command</li><li>Installing the one extra package you need</li><li>What the "1" at the end of a command means, and how to stop it</li></ul></div>
+  <p>A <b>server</b> is a computer that stays switched on to run websites, apps or databases. Most run <b>Linux</b> and have no screen. You control them by typing <b>commands</b> into a <b>terminal</b>. When users say "the site is slow", one of a few parts of the server is usually struggling. This book teaches you to check each of them in about a minute.</p>
+  <div class="story"><p>Think of a server as a <b>busy restaurant kitchen</b>. The <b>cooks</b> are the CPU. The <b>worktop</b> is the memory. The <b>store room</b> down the corridor is the disk. The <b>serving hatch</b> is the network. When dinner is late, a good manager doesn't guess: they glance at each station and ask "is anyone overloaded, or is anything broken?" That glance is what the next ten commands do.</p></div>
+
+  <h3><span class="dot"></span>The words you'll meet</h3>
+  <div class="tbl"><table>
+    <tr><th>Word</th><th>In plain words</th><th>Kitchen picture</th></tr>
+    <tr><td><b>CPU</b></td><td>The chip that does the actual work: running program instructions.</td><td>The cooks</td></tr>
+    <tr><td><b>Core</b> (or "CPU")</td><td>One worker inside the CPU chip. A server can have 2, 8, 32 or more. Linux tools usually count each core as one "CPU". Type <code>nproc</code> to see how many you have.</td><td>One cook. 32 CPUs = 32 cooks</td></tr>
+    <tr><td><b>Memory</b> (RAM)</td><td>Fast, temporary storage that running programs work in. Emptied when the server restarts.</td><td>The worktop</td></tr>
+    <tr><td><b>Swap</b></td><td>A part of the disk used as overflow when memory runs out. It works, but it's far slower than RAM.</td><td>Piling ingredients on the floor</td></tr>
+    <tr><td><b>Disk I/O</b></td><td>Reading from and writing to storage (a hard disk or SSD). "I/O" means input/output.</td><td>Trips to the store room</td></tr>
+    <tr><td><b>Network</b></td><td>Data coming in and going out over the network card ("interface"), such as web requests.</td><td>The serving hatch</td></tr>
+    <tr><td><b>Process</b></td><td>A program that is running. Each one has a number called its <b>PID</b> (process ID).</td><td>One order being cooked</td></tr>
+    <tr><td><b>Kernel</b></td><td>The core of Linux. It shares the CPU, memory, disks and network between all processes.</td><td>The head chef</td></tr>
+    <tr><td><b>Load</b></td><td>Roughly, how many tasks want to run right now, including ones stuck waiting for the disk.</td><td>How many orders are waiting</td></tr>
+  </table></div>
+
+  <h3><span class="dot"></span>Three ways a part can be in trouble</h3>
+  <p>The whole book uses three words, taken from Brendan Gregg's <b>USE method</b>. You'll meet it properly in <a href="#use-method">chapter 01</a>.</p>
+  <ul>
+    <li><b>Utilization</b>: how busy it is. "The cooks were busy 90% of the last minute."</li>
+    <li><b>Saturation</b>: more work than it can handle, so work <b>queues up</b> or <b>waits</b>. "Twelve orders are waiting for eight cooks."</li>
+    <li><b>Errors</b>: something went wrong. "A cook dropped a plate."</li>
+  </ul>
+
+  <h3><span class="dot"></span>How to read a command</h3>
+  <p>A command is <b>the action</b>, then <b>options</b> that change how it behaves (they start with <code>-</code>), then sometimes <b>a number or a target</b>.</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Prints a one-line summary of the server's CPU, memory, swap and disk activity, <b>once every second</b>, until you stop it.</p>
+    <div class="code"><pre><code>vmstat 1</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>vmstat</dt><dd>the action: "virtual memory statistics"</dd><dt>1</dt><dd>the <b>interval</b>: print a new line every 1 second</dd></dl>
+    <p class="result">Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop it. On screen this shows as <code>^C</code>. You can also give a <b>count</b>: <code>vmstat 1 5</code> prints five lines, one per second, then stops by itself. The same works for <code>mpstat</code>, <code>pidstat</code>, <code>iostat</code> and <code>sar</code>.</p>
+  </div>
+  <div class="note tip"><span class="k">Skip the first line</span><p>Several of these tools print a first line (or first block) that is an <b>average since the server started</b>, not the last second. Ignore it and read the lines after it. Each chapter points out where this happens.</p></div>
+  <p>Grey text after a <code>#</code> is a <b>comment</b>: a note for you, which you don't type. Putting <b><code>sudo</code></b> in front of a command means <i>"do this as the administrator"</i>. None of the ten commands change anything on the server: they only look.</p>
+
+  <h3 id="install"><span class="dot"></span>Installing sysstat</h3>
+  <p><code>uptime</code>, <code>dmesg</code>, <code>vmstat</code>, <code>free</code> and <code>top</code> are on almost every Linux server already. Four of the ten, <code>mpstat</code>, <code>pidstat</code>, <code>iostat</code> and <code>sar</code>, come in a package called <b>sysstat</b>, which the article notes you may need to install. If typing one of them says <code>command not found</code>, install it:</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Installs sysstat on Ubuntu or Debian.<span class="where">Ubuntu / Debian</span></p>
+    <div class="code"><pre><code>sudo apt update &amp;&amp; sudo apt install sysstat</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>sudo</dt><dd>run as the administrator</dd><dt>apt update</dt><dd>refresh the list of available packages</dd><dt>&amp;&amp;</dt><dd>"and then, if that worked"</dd><dt>apt install sysstat</dt><dd>download and install the sysstat package</dd></dl>
+  </div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Installs sysstat on Red Hat Enterprise Linux, Rocky, AlmaLinux, CentOS Stream or Fedora.<span class="where">RHEL / Rocky / Alma / Fedora</span></p>
+    <div class="code"><pre><code>sudo dnf install sysstat</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>dnf</dt><dd>the package manager on Red Hat-family systems (older versions use <code>yum</code> instead: <code>sudo yum install sysstat</code>)</dd><dt>install sysstat</dt><dd>download and install it</dd></dl>
+  </div>
+  <div class="note careful"><span class="k">Your output will look a little different</span><p>The examples in this book are from the 2015 article, captured on a Netflix server with 32 CPUs and about 240 GB of memory. Newer versions of these tools have renamed or added a few columns. Where that matters, a note tells you.</p></div>
+</section>
+
+<!-- ============ 01 WHY ============ -->
+<section class="chapter" id="why" style="--hue:var(--c9)">
+  <div class="ch-head"><div class="ch-num">01</div><div class="ch-label">The idea</div><h2>Why the first 60 seconds matter</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Where the article comes from and what it promises</li><li>The ten commands, in order</li><li>Check errors and saturation first, then utilization</li><li>The USE method, and "clearing" a suspect</li></ul></div>
+  <p>The article opens with a simple question: you've just logged in to a Linux server that has a performance problem, so <b>what do you look at in the first minute?</b></p>
+  <p>Netflix runs a huge fleet of Linux servers on Amazon's cloud (EC2). Most of the time they watch them with their own tools: <b>Atlas</b>, which monitors the whole fleet, and <b>Vector</b>, which looks deep inside one server on demand. But sometimes an engineer still has to log in to one machine and use the plain, standard Linux tools. The article is the team's answer for that moment.</p>
+  <div class="watchrow"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=what%20do%20you%20check%20in%20the%20first%20minute">Netflix article · introduction</a></div>
+  <div class="story"><p>A doctor in an emergency room doesn't start with a brain scan. They check <b>pulse, breathing, temperature and blood pressure</b> first: quick, cheap and almost always available. These ten commands are a server's vital signs. They won't name the exact disease, but they tell you which part of the body to examine next.</p></div>
+
+  <h3><span class="dot"></span>The ten commands</h3>
+  <p>Run them in this order. Together they give a rough picture of how busy every part of the server is, and which programs are running.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 760 300" role="img" aria-label="The ten commands in order, grouped by what they check, across a 60-second timeline">
+      <defs><marker id="flowArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-soft)"/></marker></defs>
+      <g fill="none" stroke="var(--ink-soft)" stroke-width="1.6">
+        <path d="M146 84H154" marker-end="url(#flowArrow)"/><path d="M290 84H298" marker-end="url(#flowArrow)"/><path d="M434 84H442" marker-end="url(#flowArrow)"/><path d="M578 84H586" marker-end="url(#flowArrow)"/>
+        <path d="M660 114V134H90V160" marker-end="url(#flowArrow)"/>
+        <path d="M146 194H154" marker-end="url(#flowArrow)"/><path d="M290 194H298" marker-end="url(#flowArrow)"/><path d="M434 194H442" marker-end="url(#flowArrow)"/><path d="M578 194H586" marker-end="url(#flowArrow)"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" text-anchor="middle">
+        <rect x="16" y="54" width="130" height="60" rx="12" style="fill:color-mix(in srgb, var(--c2) 14%, var(--page))" stroke="var(--c2)" stroke-width="2"/><text x="81" y="80" font-size="14" font-weight="600" fill="var(--ink)">1 uptime</text><text x="81" y="100" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">overall load</text>
+        <rect x="160" y="54" width="130" height="60" rx="12" style="fill:color-mix(in srgb, var(--c1) 14%, var(--page))" stroke="var(--c1)" stroke-width="2"/><text x="225" y="80" font-size="14" font-weight="600" fill="var(--ink)">2 dmesg|tail</text><text x="225" y="100" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">errors</text>
+        <rect x="304" y="54" width="130" height="60" rx="12" style="fill:color-mix(in srgb, var(--c4) 14%, var(--page))" stroke="var(--c4)" stroke-width="2"/><text x="369" y="80" font-size="14" font-weight="600" fill="var(--ink)">3 vmstat 1</text><text x="369" y="100" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">CPU, memory, swap</text>
+        <rect x="448" y="54" width="130" height="60" rx="12" style="fill:color-mix(in srgb, var(--c4) 14%, var(--page))" stroke="var(--c4)" stroke-width="2"/><text x="513" y="80" font-size="14" font-weight="600" fill="var(--ink)">4 mpstat</text><text x="513" y="100" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">each CPU</text>
+        <rect x="592" y="54" width="150" height="60" rx="12" style="fill:color-mix(in srgb, var(--c4) 14%, var(--page))" stroke="var(--c4)" stroke-width="2"/><text x="667" y="80" font-size="14" font-weight="600" fill="var(--ink)">5 pidstat 1</text><text x="667" y="100" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">CPU per process</text>
+        <rect x="16" y="164" width="130" height="60" rx="12" style="fill:color-mix(in srgb, var(--c7) 14%, var(--page))" stroke="var(--c7)" stroke-width="2"/><text x="81" y="190" font-size="14" font-weight="600" fill="var(--ink)">6 iostat</text><text x="81" y="210" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">disks</text>
+        <rect x="160" y="164" width="130" height="60" rx="12" style="fill:color-mix(in srgb, var(--c6) 14%, var(--page))" stroke="var(--c6)" stroke-width="2"/><text x="225" y="190" font-size="14" font-weight="600" fill="var(--ink)">7 free -m</text><text x="225" y="210" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">memory</text>
+        <rect x="304" y="164" width="130" height="60" rx="12" style="fill:color-mix(in srgb, var(--c12) 14%, var(--page))" stroke="var(--c12)" stroke-width="2"/><text x="369" y="190" font-size="14" font-weight="600" fill="var(--ink)">8 sar DEV</text><text x="369" y="210" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">network traffic</text>
+        <rect x="448" y="164" width="130" height="60" rx="12" style="fill:color-mix(in srgb, var(--c10) 14%, var(--page))" stroke="var(--c10)" stroke-width="2"/><text x="513" y="190" font-size="14" font-weight="600" fill="var(--ink)">9 sar TCP</text><text x="513" y="210" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">connections</text>
+        <rect x="592" y="164" width="150" height="60" rx="12" style="fill:color-mix(in srgb, var(--c8) 14%, var(--page))" stroke="var(--c8)" stroke-width="2"/><text x="667" y="190" font-size="14" font-weight="600" fill="var(--ink)">10 top</text><text x="667" y="210" font-size="11.5" fill="var(--ink-soft)" font-family="Literata, Georgia, serif">recheck everything</text>
+      </g>
+      <g>
+        <rect x="16" y="252" width="726" height="10" rx="5" fill="var(--rule)"/>
+        <rect x="16" y="252" width="726" height="10" rx="5" style="fill:color-mix(in srgb, var(--c9) 55%, transparent)"/>
+        <g font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--ink-soft)">
+          <text x="16" y="282">0 s</text><text x="379" y="282" text-anchor="middle">about 6 seconds per command</text><text x="742" y="282" text-anchor="end">60 s</text>
+        </g>
+        <text x="16" y="30" font-family="Literata, Georgia, serif" font-size="13" fill="var(--ink-soft)">Row 1: overview, errors and CPU. Row 2: disks, memory, network, and a final look.</text>
+      </g>
+    </svg>
+    <figcaption>The ten commands in the article's order. The colours match the chapters: teal for load, red for errors, blue for CPU, purple for disks, green for memory, violet and brown for network, orange for the final <code>top</code>.</figcaption>
+  </figure>
+
+  <h3><span class="dot"></span>Errors and saturation first, then utilization</h3>
+  <p>The article gives a simple order of attention. Look for <b>errors</b> and <b>saturation</b> first, because they're easy to read: an error message or a long queue is a problem almost by definition. Only then look at <b>utilization</b> (how busy things are), which takes more judgement: 90% busy can be perfectly fine.</p>
+  <p>Saturation means a part has <b>more work than it can handle</b>. You can see it in two ways: as the <b>length of a queue</b> (how many requests are waiting), or as <b>time spent waiting</b>.</p>
+  <div class="watchrow"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=First%2060%20Seconds%3A%20Summary">Netflix article · summary</a></div>
+
+  <h3 id="use-method"><span class="dot"></span>The USE method: check every part for U, S and E</h3>
+  <p>The article links these commands to Brendan Gregg's <b>USE method</b>, a way of hunting bottlenecks: for <b>every resource</b> (CPUs, memory, disks, network…), check its <b>U</b>tilization, <b>S</b>aturation and <b>E</b>rrors. The ten commands cover a good part of that list, not all of it.</p>
+  <figure class="figure">
+    <svg viewBox="0 0 760 352" role="img" aria-label="A grid showing which of the ten commands checks utilization, saturation and errors for CPU, memory, disk and network">
+      <g font-family="Literata, Georgia, serif">
+        <text x="150" y="30" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="var(--ink-soft)">UTILIZATION · how busy</text>
+        <text x="352" y="30" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="var(--ink-soft)">SATURATION · queued</text>
+        <text x="572" y="30" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="var(--ink-soft)">ERRORS</text>
+
+        <rect x="12" y="44" width="126" height="64" rx="10" style="fill:color-mix(in srgb, var(--c4) 18%, var(--page))" stroke="var(--c4)" stroke-width="2"/><text x="75" y="82" text-anchor="middle" font-weight="700" font-size="16" fill="var(--ink)">CPU</text>
+        <rect x="146" y="44" width="196" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="156" y="68" font-size="12.5" fill="var(--ink)">vmstat us+sy · mpstat</text><text x="156" y="88" font-size="12.5" fill="var(--ink)">pidstat %CPU · top</text>
+        <rect x="348" y="44" width="214" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="358" y="68" font-size="12.5" fill="var(--ink)">vmstat r &gt; CPU count</text><text x="358" y="88" font-size="12.5" fill="var(--ink)">uptime load averages (rough)</text>
+        <rect x="568" y="44" width="180" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="578" y="68" font-size="12.5" fill="var(--ink)">dmesg | tail</text>
+
+        <rect x="12" y="116" width="126" height="64" rx="10" style="fill:color-mix(in srgb, var(--c6) 18%, var(--page))" stroke="var(--c6)" stroke-width="2"/><text x="75" y="154" text-anchor="middle" font-weight="700" font-size="16" fill="var(--ink)">Memory</text>
+        <rect x="146" y="116" width="196" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="156" y="140" font-size="12.5" fill="var(--ink)">free -m · vmstat free</text><text x="156" y="160" font-size="12.5" fill="var(--ink)">top %MEM</text>
+        <rect x="348" y="116" width="214" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="358" y="140" font-size="12.5" fill="var(--ink)">vmstat si / so not zero</text><text x="358" y="160" font-size="12.5" fill="var(--ink)">(swapping = out of memory)</text>
+        <rect x="568" y="116" width="180" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="578" y="140" font-size="12.5" fill="var(--ink)">dmesg: oom-killer</text>
+
+        <rect x="12" y="188" width="126" height="64" rx="10" style="fill:color-mix(in srgb, var(--c7) 18%, var(--page))" stroke="var(--c7)" stroke-width="2"/><text x="75" y="226" text-anchor="middle" font-weight="700" font-size="16" fill="var(--ink)">Disk</text>
+        <rect x="146" y="188" width="196" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="156" y="212" font-size="12.5" fill="var(--ink)">iostat %util</text><text x="156" y="232" font-size="12.5" fill="var(--ink)">vmstat wa (a hint)</text>
+        <rect x="348" y="188" width="214" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="358" y="212" font-size="12.5" fill="var(--ink)">iostat avgqu-sz &gt; 1</text><text x="358" y="232" font-size="12.5" fill="var(--ink)">iostat await higher than usual</text>
+        <rect x="568" y="188" width="180" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="578" y="212" font-size="12.5" fill="var(--ink)">dmesg: disk errors</text>
+
+        <rect x="12" y="260" width="126" height="64" rx="10" style="fill:color-mix(in srgb, var(--c12) 18%, var(--page))" stroke="var(--c12)" stroke-width="2"/><text x="75" y="298" text-anchor="middle" font-weight="700" font-size="16" fill="var(--ink)">Network</text>
+        <rect x="146" y="260" width="196" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="156" y="284" font-size="12.5" fill="var(--ink)">sar -n DEV rxkB/s, txkB/s</text><text x="156" y="304" font-size="12.5" fill="var(--ink)">vs the interface's speed</text>
+        <rect x="348" y="260" width="214" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="358" y="284" font-size="12.5" fill="var(--ink)">dmesg: "dropping request"</text><text x="358" y="304" font-size="12.5" fill="var(--ink-soft)">(the ten cover this least)</text>
+        <rect x="568" y="260" width="180" height="64" rx="10" fill="var(--page)" stroke="var(--rule)"/><text x="578" y="284" font-size="12.5" fill="var(--ink)">sar ETCP retrans/s</text><text x="578" y="304" font-size="12.5" fill="var(--ink)">dmesg</text>
+        <text x="12" y="344" font-size="12.5" fill="var(--ink-soft)">top re-checks CPU and memory at the end. Load averages mix CPU and disk demand together.</text>
+      </g>
+    </svg>
+    <figcaption>A USE-method map of the ten commands. Each row is a resource; each column is one of the three questions. This grid is this handbook's summary, not a figure from the article.</figcaption>
+  </figure>
+  <h3><span class="dot"></span>Clearing a suspect</h3>
+  <p>The article adds one more habit: <b>notice when you've checked a resource and found it healthy</b>. Each part you clear shrinks the list of suspects, so by elimination you know where to dig next. A note like "disks: fine, network: fine, CPU: saturated" is already a useful finding.</p>
+  <div class="note tip"><span class="k">Where the examples come from</span><p>The article shows each command running on a real Netflix production server. This book reproduces those outputs (lightly trimmed) so you can learn to read them column by column. For the full details of any tool, the article points you to its <b>man page</b>: type <code>man vmstat</code>, for example, and press <kbd>q</kbd> to leave.</p></div>
+</section>
+
+<!-- ============ 02 UPTIME ============ -->
+<section class="chapter" id="uptime" style="--hue:var(--c2)">
+  <div class="ch-head"><div class="ch-num">02</div><div class="ch-label">Command 1 · overall load</div><h2>uptime: the quick pulse</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>What a load average is, and what Linux counts in it</li><li>Why there are three numbers (1, 5 and 15 minutes)</li><li>How to tell if a problem is getting worse or is already over</li></ul></div>
+  <div class="story"><p>Picture the <b>queue outside a bakery</b>, counted three ways: "how long has the queue been, on average, over the last minute? The last five? The last fifteen?" If the one-minute number is far bigger than the fifteen-minute one, the rush has <b>just started</b>. If it's far smaller, the rush is <b>over</b> and you've arrived after it.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Prints one line: the time, how long the server has been running, how many people are logged in, and three <b>load averages</b>.</p>
+    <div class="code"><pre><code>uptime</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>uptime</dt><dd>"how long has the system been up?" It takes no options here, and it doesn't repeat: one line and done.</dd></dl>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=1.%20uptime">Netflix article · uptime</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ uptime
+ 23:51:26 up 21:31,  1 user,  load average: <span class="hl">30.02</span>, 26.43, 19.02</code></pre></div>
+  <h3><span class="dot"></span>Every part of that line</h3>
+  <div class="tbl"><table>
+    <tr><th>Part</th><th>Plain meaning</th><th>In this example</th></tr>
+    <tr><td><code>23:51:26</code></td><td>The time right now on the server's clock.</td><td>Almost midnight.</td></tr>
+    <tr><td><code>up 21:31</code></td><td>How long since the server last started: hours:minutes (longer runs show days).</td><td>Up for 21 hours 31 minutes.</td></tr>
+    <tr><td><code>1 user</code></td><td>How many login sessions are open.</td><td>Just the person investigating.</td></tr>
+    <tr><td><code>30.02</code></td><td>Load average over about the last <b>1 minute</b>.</td><td>30 tasks wanting to run, on average.</td></tr>
+    <tr><td><code>26.43</code></td><td>Load average over about the last <b>5 minutes</b>.</td><td>Lower than now.</td></tr>
+    <tr><td><code>19.02</code></td><td>Load average over about the last <b>15 minutes</b>.</td><td>Much lower: load is <b>rising</b>.</td></tr>
+  </table></div>
+
+  <h3><span class="dot"></span>What a load average counts</h3>
+  <p>A load average is roughly <b>how many tasks want to run</b>. On Linux it counts two kinds of task:</p>
+  <ul>
+    <li>tasks <b>running on a CPU, or waiting for one</b>, and</li>
+    <li>tasks <b>stuck waiting for I/O they can't be interrupted from</b>, which usually means waiting for a disk.</li>
+  </ul>
+  <p>So a high load means "a lot of demand", but it doesn't tell you <b>for what</b>: it could be CPU or disk. That's why the article treats <code>uptime</code> as worth only a quick glance. You need the next commands to know what the load is made of.</p>
+  <p>The three numbers aren't simple averages. Each is an <b>exponentially damped moving average</b>: recent moments count more than older ones, fading over a window of about 1, 5 or 15 minutes. You don't need the maths; just read them as "recent", "medium" and "longer" views.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Two bar charts of load averages: on the left rising from 19 to 30, meaning the problem is happening now; on the right falling, meaning you arrived too late">
+      <g font-family="Literata, Georgia, serif">
+        <text x="20" y="26" font-weight="700" font-size="15" fill="var(--ink)">The article's server: rising</text>
+        <text x="400" y="26" font-weight="700" font-size="15" fill="var(--ink)">Another server: falling (illustration)</text>
+        <line x1="20" y1="240" x2="360" y2="240" stroke="var(--ink-soft)" stroke-width="1.4"/>
+        <line x1="400" y1="240" x2="740" y2="240" stroke="var(--ink-soft)" stroke-width="1.4"/>
+        <line x1="20" y1="80" x2="360" y2="80" stroke="var(--c1)" stroke-width="1.4" stroke-dasharray="6 5"/>
+        <text x="360" y="72" text-anchor="end" font-size="12" fill="var(--c1)">32 CPUs on this server</text>
+        <rect x="50" y="145" width="70" height="95" rx="6" style="fill:color-mix(in srgb, var(--c2) 40%, var(--page))" stroke="var(--c2)"/>
+        <rect x="145" y="108" width="70" height="132" rx="6" style="fill:color-mix(in srgb, var(--c2) 60%, var(--page))" stroke="var(--c2)"/>
+        <rect x="240" y="90" width="70" height="150" rx="6" fill="var(--c2)" stroke="var(--c2)"/>
+        <g font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle" fill="var(--ink)">
+          <text x="85" y="137">19.02</text><text x="180" y="100">26.43</text><text x="275" y="112" fill="var(--page)" font-weight="600">30.02</text>
+          <text x="85" y="260" fill="var(--ink-soft)">15 min</text><text x="180" y="260" fill="var(--ink-soft)">5 min</text><text x="275" y="260" fill="var(--ink-soft)">1 min</text>
+        </g>
+        <rect x="430" y="98" width="70" height="142" rx="6" fill="var(--c9)"/>
+        <rect x="525" y="173" width="70" height="67" rx="6" style="fill:color-mix(in srgb, var(--c9) 60%, var(--page))" stroke="var(--c9)"/>
+        <rect x="620" y="224" width="70" height="16" rx="6" style="fill:color-mix(in srgb, var(--c9) 40%, var(--page))" stroke="var(--c9)"/>
+        <g font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle" fill="var(--ink)">
+          <text x="465" y="90">28.5</text><text x="560" y="165">13.4</text><text x="655" y="216">3.1</text>
+          <text x="465" y="260" fill="var(--ink-soft)">15 min</text><text x="560" y="260" fill="var(--ink-soft)">5 min</text><text x="655" y="260" fill="var(--ink-soft)">1 min</text>
+        </g>
+        <text x="20" y="288" font-size="13" fill="var(--ink-soft)">Older → newer. Rising = happening now.</text>
+        <text x="400" y="288" font-size="13" fill="var(--ink-soft)">1-min far below 15-min: you may have missed it.</text>
+      </g>
+    </svg>
+    <figcaption>Left: the article's numbers. The 1-minute value (30) is well above the 15-minute value (19), so demand has grown recently. Right: a made-up falling pattern, the "logged in too late" case the article warns about.</figcaption>
+  </figure>
+
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b>The trend.</b> 1-minute much <b>lower</b> than 15-minute? You may have logged in too late and missed the problem. Much <b>higher</b>? It's happening now.</li>
+    <li><b>The size.</b> In the example, load reached 30 against 19 fifteen minutes earlier. The article reads numbers this large as "a lot of something", <b>probably CPU demand</b>, and says to confirm it with <code>vmstat</code> and <code>mpstat</code> (commands 3 and 4).</li>
+    <li><b>Compare with the CPU count</b> (<code>nproc</code>). The load average isn't adjusted for how many CPUs you have: the uptime man page notes that a load of 1 means a one-CPU machine is fully busy, while a four-CPU machine would be mostly idle. This example server has 32 CPUs (you'll see that in the <code>mpstat</code> header), so a load of 30 is right around "every CPU wanted".</li>
+  </ul>
+  <div class="note careful"><span class="k">Only a first glance</span><p>Because load mixes CPU demand with disk waiting, never decide anything from <code>uptime</code> alone. Use it to set expectations, then check with <a href="#vmstat"><code>vmstat</code></a>.</p></div>
+</section>
+
+<!-- ============ 03 DMESG ============ -->
+<section class="chapter" id="dmesg" style="--hue:var(--c1)">
+  <div class="ch-head"><div class="ch-num">03</div><div class="ch-label">Command 2 · errors</div><h2>dmesg | tail: the kernel's diary</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Where the kernel writes its own messages</li><li>What the "|" pipe symbol does</li><li>How to read an out-of-memory kill and a dropped connection</li></ul></div>
+  <div class="story"><p>Before asking a building manager why the lift is slow, read the <b>incident book at the front desk</b>. If it says "lift motor overheated at 9:14", you've saved yourself an hour. <code>dmesg</code> is the kernel's incident book.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows the <b>last 10 messages</b> the kernel has written, so you can spot recent errors that might slow the server down.</p>
+    <div class="code"><pre><code>dmesg | tail</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts">
+      <dt>dmesg</dt><dd>"display messages": prints the kernel's message buffer, from start-up until now. It can be thousands of lines.</dd>
+      <dt>|</dt><dd>the <b>pipe</b>: send the output of the left command into the right command, instead of to the screen</dd>
+      <dt>tail</dt><dd>keep only the <b>last 10 lines</b> of what it receives</dd>
+    </dl>
+    <p class="result">If you see <code>Operation not permitted</code>, your system restricts the kernel log to administrators (the dmesg man page mentions the <code>dmesg_restrict</code> setting). Run <code>sudo dmesg | tail</code> instead. Tip from the man page: <code>dmesg -T</code> prints readable dates instead of seconds, though they can be slightly off after the machine has been suspended.</p>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=2.%20dmesg">Netflix article · dmesg | tail</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output (trimmed)</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ dmesg | tail
+[1880957.563150] perl invoked <span class="hl">oom-killer</span>: gfp_mask=0x280da, order=0, oom_score_adj=0
+[...]
+[1880957.563400] Out of memory: Kill process 18694 (perl) score 246 or sacrifice child
+[1880957.563408] Killed process 18694 (perl) total-vm:1972392kB, anon-rss:1953348kB, file-rss:0kB
+[2320864.954447] TCP: Possible <span class="hl">SYN flooding</span> on port 7001. Dropping request.  Check SNMP counters.</code></pre></div>
+  <h3><span class="dot"></span>Reading each line</h3>
+  <div class="tbl"><table>
+    <tr><th>Piece</th><th>Plain meaning</th><th>Is it a problem?</th></tr>
+    <tr><td><code>[1880957.563150]</code></td><td>When it happened, in <b>seconds since the server started</b>. 1,880,957 s is about 21.8 days.</td><td>Not by itself. Compare with <code>uptime</code> to see how recent it is.</td></tr>
+    <tr><td><code>perl invoked oom-killer</code></td><td>A program called <code>perl</code> asked for memory and there was none left, so the kernel called its <b>out-of-memory killer</b> (OOM killer): a last resort that kills a process to free memory.</td><td><span class="bad">Yes.</span> The server ran out of memory.</td></tr>
+    <tr><td><code>gfp_mask=…, order=0, oom_score_adj=0</code></td><td>Technical details about the memory request that failed, and how the process was weighted for killing.</td><td>You can usually skip these.</td></tr>
+    <tr><td><code>Kill process 18694 (perl) score 246</code></td><td>The kernel picked process 18694 to kill. The <b>score</b> is how good a target it looked (bigger memory users score higher).</td><td><span class="bad">Yes.</span> Something was killed.</td></tr>
+    <tr><td><code>total-vm:1972392kB</code></td><td>The killed process's <b>virtual</b> size: memory it had reserved, about 1.9 GB.</td><td>Context for the kill.</td></tr>
+    <tr><td><code>anon-rss:1953348kB</code></td><td>Memory it was <b>actually holding</b> in RAM for its own data, also about 1.9 GB.</td><td>Context: this process was the big memory user.</td></tr>
+    <tr><td><code>file-rss:0kB</code></td><td>RAM used for files it had mapped into memory: none.</td><td>Context.</td></tr>
+    <tr><td><code>TCP: Possible SYN flooding on port 7001. Dropping request.</code></td><td>New connection requests were arriving on port 7001 faster than the program there could accept them, so the kernel started <b>throwing some away</b>. A "SYN" is the first packet of a new connection.</td><td><span class="bad">Yes.</span> Clients were being turned away. It may be an attack, or just an overloaded service.</td></tr>
+    <tr><td><code>Check SNMP counters.</code></td><td>The kernel's hint: network error counters will tell you how many were dropped.</td><td>A pointer for later investigation.</td></tr>
+  </table></div>
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b>Any error that could hurt performance.</b> The article's example contains two: an <b>OOM kill</b> and <b>TCP dropping a request</b>.</li>
+    <li>Words like <code>oom</code>, <code>killed</code>, <code>error</code>, <code>fail</code>, <code>dropping</code>, <code>I/O error</code> and <code>timeout</code>.</li>
+    <li><b>Nothing at all?</b> Good news: you've cleared "errors" in under five seconds.</li>
+  </ul>
+  <div class="note careful"><span class="k">Don't skip it</span><p>It's tempting to jump straight to the busy-looking tools. The article is firm that this step is always worth doing: "dmesg is always worth checking." One OOM line can explain an entire outage.</p></div>
+</section>
+
+<!-- ============ 04 VMSTAT ============ -->
+<section class="chapter" id="vmstat" style="--hue:var(--c4)">
+  <div class="ch-head"><div class="ch-num">04</div><div class="ch-label">Command 3 · CPU, memory, swap</div><h2>vmstat 1: the one-line summary</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>The run queue <code>r</code>, a better CPU-saturation signal than load</li><li>Swapping (<code>si</code>, <code>so</code>) as a sign of running out of memory</li><li>How CPU time splits into user, system, idle, wait and stolen</li></ul></div>
+  <div class="story"><p>Think of the <b>departures board at a station</b>: one row per update, every column a different fact, refreshed every second. You don't read every column every time; you learn the three or four that matter and glance down them.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Prints a summary of processes, memory, swap, disk activity and CPU time, <b>one line per second</b>, until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+    <div class="code"><pre><code>vmstat 1</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>vmstat</dt><dd>"virtual memory statistics". A long-standing tool, first created for BSD Unix decades ago, and found on almost every Linux system</dd><dt>1</dt><dd>print a summary every 1 second</dd></dl>
+    <p class="result"><b>Skip the first line.</b> In the version the article used, some columns in the first line show averages <b>since boot</b>, not the last second.</p>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=3.%20vmstat%201">Netflix article · vmstat 1</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ vmstat 1
+procs ---------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b swpd   free      buff  cache   si   so    bi    bo   in   cs us sy id wa st
+<span class="c">34  0    0 200889792  73708 591828    0    0     0     5    6   10 96  1  3  0  0</span>   <span class="c">← since boot: skip</span>
+<span class="hl">32</span>  0    0 200889920  73708 591860    0    0     0   592 13284 4282 <span class="hl">98</span>  1  1  0  0
+<span class="hl">32</span>  0    0 200890112  73708 591860    0    0     0     0 9501 2154 <span class="hl">99</span>  1  0  0  0
+<span class="hl">32</span>  0    0 200889568  73712 591856    0    0     0    48 11900 2459 <span class="hl">99</span>  0  0  0  0
+<span class="hl">32</span>  0    0 200890208  73712 591860    0    0     0     0 15898 4840 <span class="hl">98</span>  1  1  0  0
+^C</code></pre></div>
+
+  <h3><span class="dot"></span>Every column</h3>
+  <p class="legend"><span class="star">★</span> = a column the article tells you to check. Other meanings come from the <code>vmstat</code> man page.</p>
+  <div class="tbl"><table>
+    <tr><th>Column</th><th>Plain meaning</th><th>Healthy / warning sign</th></tr>
+    <tr><td><code>r</code> <span class="star">★</span></td><td><b>Runnable</b>: processes running on a CPU <b>plus</b> those waiting for a turn. Unlike load average, it doesn't include disk waiting.</td><td><span class="ok">OK</span> at or below the CPU count. <span class="bad">Saturated</span> when <code>r</code> is greater than the number of CPUs.</td></tr>
+    <tr><td><code>b</code></td><td><b>Blocked</b>: processes stuck waiting for I/O (usually disk).</td><td>Not discussed in the article. Steadily high values point you to the disks (<a href="#iostat">iostat</a>).</td></tr>
+    <tr><td><code>swpd</code></td><td>Amount of swap space in use, in KB.</td><td>Not discussed. 0 here: this server has no swap at all.</td></tr>
+    <tr><td><code>free</code> <span class="star">★</span></td><td>Memory that's completely unused, in KB.</td><td><span class="ok">OK</span> if "there are too many digits to count". For the full memory picture, use <a href="#free"><code>free -m</code></a>.</td></tr>
+    <tr><td><code>buff</code></td><td>Memory used as the <b>buffer cache</b>, in KB.</td><td>Explained in <a href="#free">chapter 08</a>.</td></tr>
+    <tr><td><code>cache</code></td><td>Memory used as the <b>page cache</b> (copies of files), in KB.</td><td>Explained in <a href="#free">chapter 08</a>.</td></tr>
+    <tr><td><code>si</code> <span class="star">★</span></td><td><b>Swap-in</b>: memory being read back from swap on disk, per second.</td><td><span class="ok">OK</span> at 0. <span class="bad">Non-zero means you're out of memory.</span></td></tr>
+    <tr><td><code>so</code> <span class="star">★</span></td><td><b>Swap-out</b>: memory being pushed out to swap, per second.</td><td><span class="ok">OK</span> at 0. <span class="bad">Non-zero means you're out of memory.</span></td></tr>
+    <tr><td><code>bi</code></td><td><b>Blocks in</b>: data read from disks per second.</td><td>Not discussed. Use <a href="#iostat">iostat</a> for disks.</td></tr>
+    <tr><td><code>bo</code></td><td><b>Blocks out</b>: data written to disks per second.</td><td>Not discussed.</td></tr>
+    <tr><td><code>in</code></td><td><b>Interrupts</b> per second: signals from hardware (network card, disks, timer).</td><td>Not discussed.</td></tr>
+    <tr><td><code>cs</code></td><td><b>Context switches</b> per second: how often CPUs switch from one task to another.</td><td>Not discussed.</td></tr>
+    <tr><td><code>us</code> <span class="star">★</span></td><td><b>User</b> time: % of CPU time running programs' own code.</td><td>Busy CPU = <code>us</code> + <code>sy</code>. High <code>us</code> means the applications themselves are using the CPU.</td></tr>
+    <tr><td><code>sy</code> <span class="star">★</span></td><td><b>System</b> time: % of CPU time spent in the kernel, working for programs (for example, handling I/O).</td><td><span class="bad">Over 20%</span> is worth exploring: perhaps the kernel is handling I/O inefficiently.</td></tr>
+    <tr><td><code>id</code> <span class="star">★</span></td><td><b>Idle</b>: % of time with nothing to do.</td><td>Near 0 means the CPUs are fully busy.</td></tr>
+    <tr><td><code>wa</code> <span class="star">★</span></td><td><b>Wait I/O</b>: % of time the CPUs were idle <b>because</b> tasks were blocked waiting for disk.</td><td><span class="bad">A steady amount points to a disk bottleneck.</span> Treat it as a kind of idle that hints at why.</td></tr>
+    <tr><td><code>st</code> <span class="star">★</span></td><td><b>Stolen</b>: % of time this virtual machine wanted the CPU but the host gave it to someone else (other guests, or on Xen the guest's own driver domain).</td><td>0 is ideal. Steadily non-zero means a noisy host.</td></tr>
+  </table></div>
+  <p>The CPU columns (<code>us</code>, <code>sy</code>, <code>id</code>, <code>wa</code>, <code>st</code>) are <b>averages across all CPUs</b>, and together add up to about 100%.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 290" role="img" aria-label="Three stacked bars splitting CPU time into user, system, wait I/O, stolen and idle">
+      <g font-family="Literata, Georgia, serif">
+        <text x="20" y="40" font-size="13.5" font-weight="700" fill="var(--ink)">Article's server</text><text x="20" y="57" font-size="12" fill="var(--ink-soft)">app-bound</text>
+        <rect x="170" y="28" width="568" height="34" rx="6" fill="var(--rule)"/>
+        <rect x="170" y="28" width="557" height="34" rx="6" fill="var(--c4)"/>
+        <rect x="727" y="28" width="6" height="34" fill="var(--c5)"/>
+        <text x="190" y="50" font-size="13" fill="var(--page)" font-weight="700" font-family="JetBrains Mono, monospace">us 98%</text>
+        <text x="738" y="80" text-anchor="end" font-size="12" fill="var(--ink-soft)" font-family="JetBrains Mono, monospace">sy 1 · id 1</text>
+
+        <text x="20" y="120" font-size="13.5" font-weight="700" fill="var(--ink)">Disk-bound</text><text x="20" y="137" font-size="12" fill="var(--ink-soft)">illustration</text>
+        <rect x="170" y="108" width="114" height="34" fill="var(--c4)"/>
+        <rect x="284" y="108" width="57" height="34" fill="var(--c5)"/>
+        <rect x="341" y="108" width="284" height="34" fill="var(--c7)"/>
+        <rect x="625" y="108" width="113" height="34" style="fill:color-mix(in srgb, var(--ink-soft) 30%, var(--page))"/>
+        <g font-size="12.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--page)"><text x="180" y="130">us 20</text><text x="290" y="130">sy 10</text><text x="352" y="130">wa 50</text></g><text x="636" y="130" font-size="12.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--ink)">id 20</text>
+
+        <text x="20" y="200" font-size="13.5" font-weight="700" fill="var(--ink)">Noisy host</text><text x="20" y="217" font-size="12" fill="var(--ink-soft)">illustration</text>
+        <rect x="170" y="188" width="284" height="34" fill="var(--c4)"/>
+        <rect x="454" y="188" width="28" height="34" fill="var(--c5)"/>
+        <rect x="482" y="188" width="170" height="34" fill="var(--c1)"/>
+        <rect x="652" y="188" width="86" height="34" style="fill:color-mix(in srgb, var(--ink-soft) 30%, var(--page))"/>
+        <g font-size="12.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--page)"><text x="180" y="210">us 50</text><text x="492" y="210">st 30</text></g><text x="662" y="210" font-size="12.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--ink)">id 15</text>
+
+        <g font-size="12.5" fill="var(--ink)">
+          <rect x="20" y="252" width="14" height="14" rx="3" fill="var(--c4)"/><text x="40" y="264">us: apps</text>
+          <rect x="130" y="252" width="14" height="14" rx="3" fill="var(--c5)"/><text x="150" y="264">sy: kernel</text>
+          <rect x="250" y="252" width="14" height="14" rx="3" fill="var(--c7)"/><text x="270" y="264">wa: idle, waiting on disk</text>
+          <rect x="450" y="252" width="14" height="14" rx="3" fill="var(--c1)"/><text x="470" y="264">st: stolen by the host</text>
+          <rect x="630" y="252" width="14" height="14" rx="3" style="fill:color-mix(in srgb, var(--ink-soft) 30%, var(--page))"/><text x="650" y="264">id: idle</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>Each bar is 100% of CPU time, split the way <code>vmstat</code> splits it. Busy = <code>us</code> + <code>sy</code>. <code>wa</code> is idle time with a reason attached. The top bar is the article's server; the other two are made-up patterns to show what other problems look like.</figcaption>
+  </figure>
+
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b><code>r</code> vs CPU count.</b> This server has 32 CPUs and <code>r</code> sits at 32–34: right at the edge of CPU saturation.</li>
+    <li><b><code>si</code>/<code>so</code></b> above zero = out of memory. Here they're 0.</li>
+    <li><b>Busy = <code>us</code> + <code>sy</code>.</b> Here CPU time is almost all <b>user</b> time (96–99%), which points at the <b>applications</b>, not the kernel. The CPUs are over 90% used on average.</li>
+    <li><b>Is 90%+ busy a problem?</b> Not necessarily, says the article. Busy CPUs are doing useful work; the question is whether work is <b>queuing</b>, which is what the <code>r</code> column tells you.</li>
+    <li><b>Steady <code>wa</code></b> = suspect the disks. <b><code>sy</code> over 20%</b> = look at how the kernel is handling I/O.</li>
+  </ul>
+</section>
+
+<!-- ============ 05 MPSTAT ============ -->
+<section class="chapter" id="mpstat" style="--hue:var(--c3)">
+  <div class="ch-head"><div class="ch-num">05</div><div class="ch-label">Command 4 · each CPU</div><h2>mpstat -P ALL 1: every CPU, one by one</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Why an average can hide one overworked CPU</li><li>What a "hot CPU" tells you about the program</li></ul></div>
+  <div class="story"><p>A supermarket manager hears "the tills are 50% busy". That could mean every till is half busy, or that <b>one till has a huge queue while the others stand empty</b>. Only looking at each till tells you which.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows how each CPU spent its time, <b>CPU by CPU</b>, every second, so you can spot an uneven spread.</p>
+    <div class="code"><pre><code>mpstat -P ALL 1</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>mpstat</dt><dd>"multi-processor statistics" (from the sysstat package)</dd><dt>-P ALL</dt><dd>report every <b>P</b>rocessor separately, plus an <code>all</code> line that averages them</dd><dt>1</dt><dd>every 1 second</dd></dl>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=4.%20mpstat">Netflix article · mpstat</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output (trimmed)</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ mpstat -P ALL 1
+Linux 3.13.0-49-generic (titanclusters-xxxxx)  07/14/2015  _x86_64_ (<span class="hl">32 CPU</span>)
+
+07:38:49 PM  CPU   %usr  %nice   %sys %iowait   %irq  %soft  %steal  %guest  %gnice  %idle
+07:38:50 PM  all  98.47   0.00   0.75    0.00   0.00   0.00    0.00    0.00    0.00   0.78
+07:38:50 PM    0  96.04   0.00   2.97    0.00   0.00   0.00    0.00    0.00    0.00   0.99
+07:38:50 PM    1  97.00   0.00   1.00    0.00   0.00   0.00    0.00    0.00    0.00   2.00
+07:38:50 PM    2  98.00   0.00   1.00    0.00   0.00   0.00    0.00    0.00    0.00   1.00
+07:38:50 PM    3  96.97   0.00   0.00    0.00   0.00   0.00    0.00    0.00    0.00   3.03
+[...]</code></pre></div>
+  <h3><span class="dot"></span>The header and every column</h3>
+  <div class="tbl"><table>
+    <tr><th>Column</th><th>Plain meaning</th><th>Healthy / warning sign</th></tr>
+    <tr><td><code>Linux 3.13.0-49…</code></td><td>Header: kernel version, server name (hidden as xxxxx), date, chip type, and <b>how many CPUs</b>.</td><td>Use the CPU count (here <b>32</b>) to judge <code>uptime</code> and <code>vmstat r</code>.</td></tr>
+    <tr><td><code>07:38:50 PM</code></td><td>When this sample was taken.</td><td>—</td></tr>
+    <tr><td><code>CPU</code></td><td>Which CPU the row is about: <code>all</code> is the average, then 0, 1, 2… for each one.</td><td>—</td></tr>
+    <tr><td><code>%usr</code></td><td>Time running programs' own code.</td><td>Same idea as <code>us</code> in vmstat.</td></tr>
+    <tr><td><code>%nice</code></td><td>User time for programs set to <b>low priority</b> ("niced").</td><td>Not discussed in the article.</td></tr>
+    <tr><td><code>%sys</code></td><td>Time in the kernel (not counting interrupts).</td><td>Same idea as <code>sy</code> in vmstat.</td></tr>
+    <tr><td><code>%iowait</code></td><td>Idle while a disk request was pending.</td><td>Same idea as <code>wa</code> in vmstat.</td></tr>
+    <tr><td><code>%irq</code></td><td>Time handling <b>hardware</b> interrupts.</td><td>Not discussed.</td></tr>
+    <tr><td><code>%soft</code></td><td>Time handling <b>software</b> interrupts (much network processing happens here).</td><td>Not discussed. A single CPU with high <code>%soft</code> can be a network hot spot.</td></tr>
+    <tr><td><code>%steal</code></td><td>Time this virtual CPU waited while the host served someone else.</td><td>Same idea as <code>st</code> in vmstat.</td></tr>
+    <tr><td><code>%guest</code></td><td>Time running a virtual machine's CPU (only on hosts that run VMs).</td><td>Not discussed.</td></tr>
+    <tr><td><code>%gnice</code></td><td>Same, for low-priority virtual machines.</td><td>Not discussed.</td></tr>
+    <tr><td><code>%idle</code></td><td>Idle with no disk request pending.</td><td>Near 0 on every CPU = all CPUs busy.</td></tr>
+  </table></div>
+  <figure class="figure">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Two bar charts of eight CPUs: on the left all evenly busy, on the right one CPU at 100 percent and the rest nearly idle">
+      <g font-family="Literata, Georgia, serif">
+        <text x="20" y="24" font-weight="700" font-size="14.5" fill="var(--ink)">Balanced: work is spread out</text>
+        <text x="400" y="24" font-weight="700" font-size="14.5" fill="var(--ink)">One hot CPU: likely single-threaded</text>
+        <line x1="20" y1="200" x2="360" y2="200" stroke="var(--ink-soft)"/><line x1="400" y1="200" x2="740" y2="200" stroke="var(--ink-soft)"/>
+        <g fill="var(--c3)">
+          <rect x="30" y="50" width="30" height="150" rx="4"/><rect x="72" y="54" width="30" height="146" rx="4"/><rect x="114" y="48" width="30" height="152" rx="4"/><rect x="156" y="52" width="30" height="148" rx="4"/>
+          <rect x="198" y="50" width="30" height="150" rx="4"/><rect x="240" y="55" width="30" height="145" rx="4"/><rect x="282" y="49" width="30" height="151" rx="4"/><rect x="324" y="53" width="30" height="147" rx="4"/>
+        </g>
+        <rect x="410" y="50" width="30" height="150" rx="4" fill="var(--c1)"/>
+        <g style="fill:color-mix(in srgb, var(--c3) 45%, var(--page))" stroke="var(--c3)">
+          <rect x="452" y="186" width="30" height="14" rx="4"/><rect x="494" y="190" width="30" height="10" rx="4"/><rect x="536" y="184" width="30" height="16" rx="4"/>
+          <rect x="578" y="189" width="30" height="11" rx="4"/><rect x="620" y="187" width="30" height="13" rx="4"/><rect x="662" y="191" width="30" height="9" rx="4"/><rect x="704" y="188" width="30" height="12" rx="4"/>
+        </g>
+        <g font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--ink-soft)" text-anchor="middle">
+          <text x="45" y="218">0</text><text x="87" y="218">1</text><text x="129" y="218">2</text><text x="171" y="218">3</text><text x="213" y="218">4</text><text x="255" y="218">5</text><text x="297" y="218">6</text><text x="339" y="218">7</text>
+          <text x="425" y="218">0</text><text x="467" y="218">1</text><text x="509" y="218">2</text><text x="551" y="218">3</text><text x="593" y="218">4</text><text x="635" y="218">5</text><text x="677" y="218">6</text><text x="719" y="218">7</text>
+        </g>
+        <text x="425" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="var(--c1)" font-weight="600">100%</text>
+        <text x="20" y="242" font-size="12.5" fill="var(--ink-soft)">Like the article's server: every CPU 96–98% busy.</text>
+        <text x="400" y="242" font-size="12.5" fill="var(--ink-soft)">Average looks like 20%, yet one CPU is maxed out.</text>
+      </g>
+    </svg>
+    <figcaption>Per-CPU busy time. The left side matches the article's output; the right side is an illustration of the imbalance <code>mpstat</code> is designed to catch.</figcaption>
+  </figure>
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b>Imbalance.</b> Are some CPUs much busier than others?</li>
+    <li><b>A single hot CPU</b> can be evidence of a <b>single-threaded application</b>: a program that can only use one CPU at a time, so adding more CPUs won't help it.</li>
+    <li>In the example, every CPU is 96–98% busy with user time: the work is spread evenly across all 32, so this isn't a single-thread bottleneck.</li>
+  </ul>
+</section>
+
+<!-- ============ 06 PIDSTAT ============ -->
+<section class="chapter" id="pidstat" style="--hue:var(--c5)">
+  <div class="ch-head"><div class="ch-num">06</div><div class="ch-label">Command 5 · CPU per process</div><h2>pidstat 1: who is using the CPU</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Finding the processes behind a busy CPU</li><li>Why %CPU can be far above 100%</li><li>Why a rolling list beats a screen that keeps clearing</li></ul></div>
+  <div class="story"><p>The till receipts tell you the shop took a lot of money. The <b>itemised receipt</b> tells you who bought what. <code>vmstat</code> and <code>mpstat</code> showed the CPUs are busy; <code>pidstat</code> is the itemised receipt that names the processes.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Every second, lists the processes that used CPU during that second and how much each used, <b>adding new blocks underneath</b> instead of clearing the screen.</p>
+    <div class="code"><pre><code>pidstat 1</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>pidstat</dt><dd>"process ID statistics" (from the sysstat package)</dd><dt>1</dt><dd>one report every second</dd></dl>
+    <p class="result">Because old reports stay on screen, you can see <b>patterns over time</b>, and copy and paste them straight into your notes as a record of what you saw.</p>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=5.%20pidstat%201">Netflix article · pidstat 1</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ pidstat 1
+Linux 3.13.0-49-generic (titanclusters-xxxxx)  07/14/2015    _x86_64_    (32 CPU)
+
+07:41:02 PM   UID       PID    %usr %system  %guest    %CPU   CPU  Command
+07:41:03 PM     0         9    0.00    0.94    0.00    0.94     1  rcuos/0
+07:41:03 PM     0      4214    5.66    5.66    0.00   11.32    15  mesos-slave
+07:41:03 PM     0      4354    0.94    0.94    0.00    1.89     8  java
+07:41:03 PM     0      6521 1596.23    1.89    0.00 <span class="hl">1598.11</span>    27  java
+07:41:03 PM     0      6564 1571.70    7.55    0.00 <span class="hl">1579.25</span>    28  java
+07:41:03 PM 60004     60154    0.94    4.72    0.00    5.66     9  pidstat
+
+07:41:03 PM   UID       PID    %usr %system  %guest    %CPU   CPU  Command
+07:41:04 PM     0      4214    6.00    2.00    0.00    8.00    15  mesos-slave
+07:41:04 PM     0      6521 1590.00    1.00    0.00 <span class="hl">1591.00</span>    27  java
+07:41:04 PM     0      6564 1573.00   10.00    0.00 <span class="hl">1583.00</span>    28  java
+07:41:04 PM   108      6718    1.00    0.00    0.00    1.00     0  snmp-pass
+07:41:04 PM 60004     60154    1.00    4.00    0.00    5.00     9  pidstat
+^C</code></pre></div>
+  <h3><span class="dot"></span>Every column</h3>
+  <div class="tbl"><table>
+    <tr><th>Column</th><th>Plain meaning</th><th>In this example / what to watch</th></tr>
+    <tr><td><code>07:41:03 PM</code></td><td>The second this report covers.</td><td>Two reports, one second apart.</td></tr>
+    <tr><td><code>UID</code></td><td>The <b>user ID</b> the process runs as. 0 is root, the administrator.</td><td>Most of these run as root. 60004 is the person running <code>pidstat</code>.</td></tr>
+    <tr><td><code>PID</code></td><td>The process's ID number.</td><td>6521 and 6564 are the two big ones.</td></tr>
+    <tr><td><code>%usr</code></td><td>CPU used running the program's own code.</td><td>The java processes: about 1,590% and 1,573%.</td></tr>
+    <tr><td><code>%system</code></td><td>CPU used by the kernel on the process's behalf.</td><td>Tiny for java: it's application work, matching vmstat's high <code>us</code>.</td></tr>
+    <tr><td><code>%guest</code></td><td>CPU used running a virtual machine inside this process.</td><td>0 everywhere: not used here.</td></tr>
+    <tr><td><code>%CPU</code></td><td>Total CPU use, <b>added up across all CPUs</b>. 100% = one whole CPU.</td><td><span class="bad">1591% ≈ almost 16 CPUs</span> for one java process; the two together take nearly all 32.</td></tr>
+    <tr><td><code>CPU</code></td><td>Which CPU the process was on when sampled.</td><td>Just a snapshot; busy multi-threaded programs run on many.</td></tr>
+    <tr><td><code>Command</code></td><td>The program's name.</td><td><code>java</code>, <code>mesos-slave</code> (a cluster agent), <code>rcuos/0</code> (a kernel helper thread), <code>snmp-pass</code>, and <code>pidstat</code> itself.</td></tr>
+  </table></div>
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b>The processes at the top of <code>%CPU</code>.</b> The article's example points straight at <b>two java processes</b> as the CPU consumers.</li>
+    <li><b>Read %CPU as "number of CPUs × 100".</b> 1591% means about 16 CPUs' worth of work. (The pidstat man page notes that it divides by the CPU count only if you add the <code>-I</code> option.)</li>
+    <li><b>Patterns over time.</b> Is it the same processes every second, or does it jump around?</li>
+  </ul>
+  <div class="note tip"><span class="k">pidstat vs top</span><p><code>pidstat</code> is a bit like the process list in <code>top</code> (<a href="#top">chapter 11</a>), but it prints a rolling log instead of redrawing the screen. That makes it better for noticing patterns and for keeping a record.</p></div>
+</section>
+
+<!-- ============ 07 IOSTAT ============ -->
+<section class="chapter" id="iostat" style="--hue:var(--c7)">
+  <div class="ch-head"><div class="ch-num">07</div><div class="ch-label">Command 6 · disks</div><h2>iostat -xz 1: how the disks are doing</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Workload: how much is being read and written</li><li>Performance: how long each request takes (<code>await</code>)</li><li>Saturation: queue length (<code>avgqu-sz</code>) and busy time (<code>%util</code>)</li><li>Why 100% busy doesn't always mean "full"</li></ul></div>
+  <div class="story"><p>Picture a <b>post office counter</b>. Customers (disk requests) arrive and queue. <b>How many per second</b> is the workload. <b>How long each customer spends from joining the queue to leaving</b> is <code>await</code>. <b>How many are in the queue on average</b> is <code>avgqu-sz</code>. <b>How much of the hour the counter had someone at it</b> is <code>%util</code>.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows, for every disk, how much work it's being given and how well it's coping, every second. Disks with no activity are hidden.</p>
+    <div class="code"><pre><code>iostat -xz 1</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>iostat</dt><dd>"input/output statistics" (from the sysstat package)</dd><dt>-x</dt><dd>e<b>x</b>tended: show the detailed columns (queue, wait time, busy %)</dd><dt>-z</dt><dd>hide devices that had <b>zero</b> activity, so the list stays short</dd><dt>1</dt><dd>every 1 second</dd></dl>
+    <p class="result">The first report is an average since boot; read the ones after it.</p>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=6.%20iostat">Netflix article · iostat -xz 1</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output (trimmed)</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ iostat -xz 1
+Linux 3.13.0-49-generic (titanclusters-xxxxx)  07/14/2015  _x86_64_ (32 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          73.96    0.00    3.73    0.03    0.06   22.21
+
+Device:   rrqm/s   wrqm/s     r/s     w/s    rkB/s    wkB/s avgrq-sz avgqu-sz   await r_await w_await  svctm  %util
+xvda        0.00     0.23    0.21    0.18     4.52     2.08    34.37     0.00    9.98   13.80    5.42   2.44   0.09
+xvdb        0.01     0.00    1.02    8.94   127.97   598.53   145.79     0.00    0.43    1.78    0.28   0.25   0.25
+xvdc        0.01     0.00    1.02    8.86   127.79   595.94   146.50     0.00    0.45    1.82    0.30   0.27   0.26
+dm-0        0.00     0.00    0.69    2.32    10.47    31.69    28.01     0.01    3.23    0.71    3.98   0.13   0.04
+dm-1        0.00     0.00    0.00    0.94     0.01     3.78     8.00     0.33  <span class="hl">345.84</span>    0.04  346.81   0.01   0.00
+dm-2        0.00     0.00    0.09    0.07     1.35     0.36    22.50     0.00    2.55    0.23    5.62   1.78   0.03
+[...]
+^C</code></pre></div>
+  <h3><span class="dot"></span>The CPU line at the top</h3>
+  <p>The <code>avg-cpu</code> block repeats the CPU split you met in <a href="#vmstat">vmstat</a>: <code>%user</code>, <code>%nice</code>, <code>%system</code>, <code>%iowait</code>, <code>%steal</code>, <code>%idle</code>. Here it's the since-boot average (74% user, 22% idle). <code>%iowait</code> is a tiny 0.03%, an early hint that the disks are not the problem.</p>
+  <h3><span class="dot"></span>Every disk column</h3>
+  <p class="legend"><span class="star">★</span> = a column the article tells you to check. Device names: <code>xvda</code>, <code>xvdb</code>, <code>xvdc</code> are virtual disks on a Xen-based cloud server; <code>dm-0</code>, <code>dm-1</code>… are "device-mapper" logical disks built on top of real ones.</p>
+  <div class="tbl"><table>
+    <tr><th>Column</th><th>Plain meaning</th><th>Healthy / warning sign</th></tr>
+    <tr><td><code>rrqm/s</code>, <code>wrqm/s</code></td><td>Read / write requests <b>merged</b> per second: neighbouring requests joined into one before being sent to the disk.</td><td>Not discussed in the article.</td></tr>
+    <tr><td><code>r/s</code> <span class="star">★</span></td><td>Reads completed per second.</td><td>Workload. <span class="bad">A problem may simply be too much load.</span></td></tr>
+    <tr><td><code>w/s</code> <span class="star">★</span></td><td>Writes completed per second.</td><td>Workload, as above.</td></tr>
+    <tr><td><code>rkB/s</code> <span class="star">★</span></td><td>Kilobytes read per second.</td><td>Workload, as above.</td></tr>
+    <tr><td><code>wkB/s</code> <span class="star">★</span></td><td>Kilobytes written per second.</td><td>Workload, as above.</td></tr>
+    <tr><td><code>avgrq-sz</code></td><td>Average <b>size</b> of each request, in 512-byte sectors.</td><td>Not discussed. (Newer versions call it <code>areq-sz</code> and show kilobytes.)</td></tr>
+    <tr><td><code>avgqu-sz</code> <span class="star">★</span></td><td>Average number of requests <b>queued or in progress</b> at the device.</td><td><span class="bad">Greater than 1 can be saturation</span>, though many devices (especially virtual disks backed by several real ones) work on requests in parallel. (Newer versions: <code>aqu-sz</code>.)</td></tr>
+    <tr><td><code>await</code> <span class="star">★</span></td><td>Average time per I/O in <b>milliseconds</b>, <b>including time waiting in the queue</b> and time being served. This is what the application feels.</td><td><span class="bad">Higher than you'd expect</span> for that kind of disk = saturation or a faulty device.</td></tr>
+    <tr><td><code>r_await</code>, <code>w_await</code></td><td>The same, split into reads and writes.</td><td>Shows which direction is slow.</td></tr>
+    <tr><td><code>svctm</code></td><td>An estimate of service time per request.</td><td>Not discussed. Newer iostat versions no longer show it.</td></tr>
+    <tr><td><code>%util</code> <span class="star">★</span></td><td><b>Busy percent</b>: how much of each second the device had work in progress.</td><td><span class="bad">Above 60%</span> usually means poorer performance (check <code>await</code>). <span class="bad">Close to 100%</span> usually means saturated, depending on the device.</td></tr>
+  </table></div>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 300" role="img" aria-label="A disk queue: requests wait in a line, then are served by the disk; await covers both waiting and service; avgqu-sz counts requests in the line; percent util is how much of each second the disk was busy">
+      <defs><marker id="ioArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-soft)"/></marker></defs>
+      <g font-family="Literata, Georgia, serif">
+        <rect x="16" y="60" width="110" height="64" rx="12" fill="var(--page)" stroke="var(--c5)" stroke-width="2"/><text x="71" y="88" text-anchor="middle" font-weight="700" font-size="14" fill="var(--ink)">Application</text><text x="71" y="106" text-anchor="middle" font-size="12" fill="var(--ink-soft)">asks to read</text>
+        <path d="M128 92H168" stroke="var(--ink-soft)" stroke-width="1.6" fill="none" marker-end="url(#ioArrow)"/>
+        <rect x="172" y="56" width="300" height="72" rx="12" fill="none" stroke="var(--c7)" stroke-width="1.6" stroke-dasharray="6 5"/>
+        <text x="322" y="48" text-anchor="middle" font-size="12.5" fill="var(--c7)" font-weight="700">queue</text>
+        <g style="fill:color-mix(in srgb, var(--c7) 30%, var(--page))" stroke="var(--c7)">
+          <rect x="186" y="74" width="46" height="36" rx="6"/><rect x="244" y="74" width="46" height="36" rx="6"/><rect x="302" y="74" width="46" height="36" rx="6"/><rect x="360" y="74" width="46" height="36" rx="6"/><rect x="418" y="74" width="46" height="36" rx="6"/>
+        </g>
+        <path d="M474 92H514" stroke="var(--ink-soft)" stroke-width="1.6" fill="none" marker-end="url(#ioArrow)"/>
+        <rect x="518" y="50" width="226" height="84" rx="14" style="fill:color-mix(in srgb, var(--c7) 16%, var(--page))" stroke="var(--c7)" stroke-width="2.5"/>
+        <rect x="534" y="74" width="46" height="36" rx="6" fill="var(--c7)"/>
+        <text x="660" y="88" text-anchor="middle" font-weight="700" font-size="14" fill="var(--ink)">Disk</text><text x="660" y="106" text-anchor="middle" font-size="12" fill="var(--ink-soft)">serving one</text>
+        <path d="M186 150V160H580V150" fill="none" stroke="var(--c1)" stroke-width="2"/>
+        <text x="383" y="180" text-anchor="middle" font-size="13" fill="var(--ink)"><tspan font-family="JetBrains Mono, monospace" font-weight="600" fill="var(--c1)">await</tspan> = time waiting in the queue + time being served (ms)</text>
+        <text x="322" y="28" text-anchor="middle" font-size="13" fill="var(--ink)"><tspan font-family="JetBrains Mono, monospace" font-weight="600" fill="var(--c7)">avgqu-sz</tspan> ≈ how many are waiting or in service</text>
+        <text x="16" y="222" font-size="13" fill="var(--ink)"><tspan font-family="JetBrains Mono, monospace" font-weight="600" fill="var(--c7)">%util</tspan> = share of each second the disk was busy</text>
+        <rect x="16" y="236" width="728" height="22" rx="5" fill="var(--rule)"/>
+        <rect x="16" y="236" width="140" height="22" rx="5" fill="var(--c7)"/><rect x="200" y="236" width="230" height="22" fill="var(--c7)"/><rect x="470" y="236" width="110" height="22" fill="var(--c7)"/><rect x="640" y="236" width="60" height="22" fill="var(--c7)"/>
+        <text x="16" y="280" font-size="12" fill="var(--ink-soft)" font-family="JetBrains Mono, monospace">0 s</text><text x="380" y="280" text-anchor="middle" font-size="12" fill="var(--ink-soft)">busy 74% of this second → %util ≈ 74</text><text x="744" y="280" text-anchor="end" font-size="12" fill="var(--ink-soft)" font-family="JetBrains Mono, monospace">1 s</text>
+      </g>
+    </svg>
+    <figcaption>How the three saturation clues relate. A long queue (<code>avgqu-sz</code> well above 1) makes every request wait longer (<code>await</code> goes up), and a disk that's almost never idle shows <code>%util</code> near 100. Illustration, not to scale.</figcaption>
+  </figure>
+
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b>Workload first</b> (<code>r/s</code>, <code>w/s</code>, <code>rkB/s</code>, <code>wkB/s</code>): sometimes the "performance problem" is simply far more work being thrown at the disk than usual.</li>
+    <li><b><code>await</code></b> higher than expected, <b><code>avgqu-sz</code></b> above 1, <b><code>%util</code></b> above 60% or near 100%: signs of a struggling disk.</li>
+    <li><b>In this example</b> every <code>%util</code> is under 1% and the queues are near 0: the disks are hardly working. (One thing you might notice yourself: <code>dm-1</code> shows an <code>await</code> of about 346 ms, but with under one write per second and 0% util it barely matters. The article doesn't comment on it.)</li>
+  </ul>
+  <div class="note careful"><span class="k">100% busy isn't always 100% full</span><p>If the "disk" is really a <b>logical</b> device spread over many physical disks, <code>%util</code> of 100% may only mean <i>some</i> request was in progress all the time. The disks behind it could still have lots of spare capacity. The iostat man page gives the same warning for RAID arrays and modern SSDs, which serve requests in parallel.</p></div>
+  <div class="note tip"><span class="k">A slow disk doesn't always mean a slow app</span><p>Linux often hides disk delays from applications: it <b>reads ahead</b> (fetching data before it's asked for) and <b>buffers writes</b> (saying "done" and writing to disk a moment later). So a poor-looking disk isn't automatically the application's problem. Check whether the app is actually waiting.</p></div>
+</section>
+
+<!-- ============ 08 FREE ============ -->
+<section class="chapter" id="free" style="--hue:var(--c6)">
+  <div class="ch-head"><div class="ch-num">08</div><div class="ch-label">Command 7 · memory</div><h2>free -m: where the memory went</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Why "free" memory is supposed to be small on Linux</li><li>Buffers and cache, and why they matter for disk speed</li><li>The "-/+ buffers/cache" line, and the newer "available" column</li></ul></div>
+  <div class="story"><p>A good chef never leaves the worktop bare: spare space gets filled with <b>prepared ingredients</b>, so the next order is faster. If a big new order arrives, the ingredients are pushed aside in seconds. Linux does the same with spare memory: it fills it with <b>cached copies of files</b>, and hands the space back to programs the moment they need it.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows how much memory is in use, free, and used for caches, in megabytes. One report, then it stops.</p>
+    <div class="code"><pre><code>free -m</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>free</dt><dd>show memory and swap usage</dd><dt>-m</dt><dd>show sizes in <b>m</b>egabytes (strictly, mebibytes) instead of kilobytes</dd></dl>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=7.%20free">Netflix article · free -m</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output (older free format)</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ free -m
+             total       used       free     shared    buffers     cached
+Mem:        245998      24545     221453         83         <span class="hl">59</span>        <span class="hl">541</span>
+-/+ buffers/cache:      23944     222053
+Swap:            0          0          0</code></pre></div>
+  <h3><span class="dot"></span>Every column and row</h3>
+  <div class="tbl"><table>
+    <tr><th>Column / row</th><th>Plain meaning</th><th>Healthy / warning sign</th></tr>
+    <tr><td><code>total</code></td><td>All the memory Linux can use: 245,998 MB, about 240 GB.</td><td>—</td></tr>
+    <tr><td><code>used</code></td><td>Memory in use, <b>including</b> buffers and cache in this older format.</td><td>Misleading on its own; see the <code>-/+</code> row.</td></tr>
+    <tr><td><code>free</code></td><td>Memory doing nothing at all.</td><td>Small is normal on Linux: spare memory gets used as cache.</td></tr>
+    <tr><td><code>shared</code></td><td>Memory shared between processes (mostly in-memory temporary files).</td><td>Not discussed in the article.</td></tr>
+    <tr><td><code>buffers</code> <span class="star">★</span></td><td>The <b>buffer cache</b>, used for reading and writing raw disk blocks.</td><td><span class="ok">OK</span> if not near zero. <span class="bad">Near zero</span> can mean more disk I/O and worse performance.</td></tr>
+    <tr><td><code>cached</code> <span class="star">★</span></td><td>The <b>page cache</b>, used by file systems to keep recently used file contents in memory.</td><td>Same: <span class="bad">near zero</span> means more trips to disk. Confirm with <a href="#iostat">iostat</a>.</td></tr>
+    <tr><td><code>-/+ buffers/cache</code> <span class="star">★</span></td><td>A friendlier view: <b>used</b> without the caches (23,944) and <b>free</b> with the caches added back (222,053), because Linux can reclaim cache quickly when apps need it.</td><td>Read <b>this</b> row's free number for "how much can programs still get".</td></tr>
+    <tr><td><code>Swap</code></td><td>Disk space used as memory overflow: total, used, free.</td><td>All 0 here: this server has no swap configured.</td></tr>
+  </table></div>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 270" role="img" aria-label="A memory bar split into applications, buffers, cache and free, with the old used column and the real available amount marked, plus a small swap bar on disk">
+      <g font-family="Literata, Georgia, serif">
+        <text x="16" y="26" font-weight="700" font-size="14" fill="var(--ink)">RAM (not to scale)</text>
+        <rect x="16" y="80" width="230" height="46" rx="8" fill="var(--c6)"/>
+        <rect x="246" y="80" width="80" height="46" style="fill:color-mix(in srgb, var(--c6) 55%, var(--page))"/>
+        <rect x="326" y="80" width="150" height="46" style="fill:color-mix(in srgb, var(--c6) 30%, var(--page))"/>
+        <rect x="476" y="80" width="268" height="46" rx="8" fill="var(--page)" stroke="var(--c6)" stroke-width="1.6"/>
+        <g font-size="13" font-weight="700" text-anchor="middle"><text x="131" y="108" fill="var(--page)">apps</text><text x="286" y="108" fill="var(--ink)">buffers</text><text x="401" y="108" fill="var(--ink)">cache</text><text x="610" y="108" fill="var(--ink)">free</text></g>
+        <path d="M16 70V60H476V70" fill="none" stroke="var(--ink-soft)" stroke-width="1.6"/>
+        <text x="246" y="52" text-anchor="middle" font-size="12.5" fill="var(--ink-soft)">"used" in the old Mem: row (looks scary)</text>
+        <path d="M246 136V146H744V136" fill="none" stroke="var(--good)" stroke-width="2"/>
+        <text x="495" y="166" text-anchor="middle" font-size="12.5" fill="var(--ink)">really available to programs = buffers + cache + free (the <tspan font-family="JetBrains Mono, monospace">-/+</tspan> row, or "available")</text>
+        <text x="16" y="212" font-weight="700" font-size="14" fill="var(--ink)">Swap (on disk)</text>
+        <rect x="150" y="196" width="200" height="26" rx="6" fill="var(--page)" stroke="var(--warn)" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <text x="250" y="214" text-anchor="middle" font-size="12" fill="var(--warn)">slow overflow</text>
+        <text x="370" y="214" font-size="12.5" fill="var(--ink-soft)">Used only when RAM runs out. vmstat si/so show it moving.</text>
+        <text x="16" y="254" font-size="12.5" fill="var(--ink-soft)">The worry isn't small "free". It's caches shrinking to almost nothing, or swap being used.</text>
+      </g>
+    </svg>
+    <figcaption>How Linux splits memory. Caches look "used" but are handed back on demand, so the real headroom is buffers + cache + free. The proportions are illustrative: on the article's server, free memory was by far the biggest part.</figcaption>
+  </figure>
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b>Buffers and cache not near zero.</b> If they shrink to almost nothing, Linux has to go to disk far more often, so disk I/O rises (check <a href="#iostat">iostat</a>) and performance drops. The example is fine, with tens to hundreds of megabytes in each.</li>
+    <li><b>Read the <code>-/+ buffers/cache</code> row</b> for the true used and free figures. This confusion is so common that a website, <a href="https://www.linuxatemyram.com/">linuxatemyram.com</a>, exists just to explain it.</li>
+    <li><b>ZFS caveat.</b> Netflix uses ZFS on Linux for some services. ZFS keeps its own file cache that <code>free -m</code> doesn't report properly, so memory can look short when it's actually available from the ZFS cache.</li>
+  </ul>
+  <div class="note tip"><span class="k">Newer free looks different</span><p>Modern versions of <code>free</code> drop the <code>-/+ buffers/cache</code> row. Instead they show a combined <code>buff/cache</code> column and an <b><code>available</code></b> column: the free man page describes it as an estimate of memory available for new programs without swapping. Read <code>available</code> the way the article reads the <code>-/+</code> row. (<code>free -w</code> splits buffers and cache back into two columns.)</p></div>
+</section>
+
+<!-- ============ 09 SAR DEV ============ -->
+<section class="chapter" id="sardev" style="--hue:var(--c12)">
+  <div class="ch-head"><div class="ch-num">09</div><div class="ch-label">Command 8 · network traffic</div><h2>sar -n DEV 1: network traffic</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Measuring how much data flows in and out</li><li>Converting kB/s to Mbit/s and comparing with the link speed</li><li>Why %ifutil is often unreliable</li></ul></div>
+  <div class="story"><p>A <b>motorway</b> has a fixed number of lanes. Counting cars per minute tells you the traffic; comparing it with what the road can carry tells you whether you're about to hit a jam. <code>sar -n DEV</code> counts the cars on each network interface.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Shows how many packets and kilobytes each network interface sends and receives, every second.</p>
+    <div class="code"><pre><code>sar -n DEV 1</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>sar</dt><dd>"system activity reporter" (from the sysstat package), which can report on many areas</dd><dt>-n</dt><dd>report on the <b>n</b>etwork</dd><dt>DEV</dt><dd>the network <b>dev</b>ices (interfaces) report</dd><dt>1</dt><dd>every 1 second</dd></dl>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=8.%20sar">Netflix article · sar -n DEV 1</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ sar -n DEV 1
+Linux 3.13.0-49-generic (titanclusters-xxxxx)  07/14/2015     _x86_64_    (32 CPU)
+
+12:16:48 AM     IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   rxcmp/s   txcmp/s  rxmcst/s   %ifutil
+12:16:49 AM      eth0  18763.00   5032.00  <span class="hl">20686.42</span>    478.30      0.00      0.00      0.00      0.00
+12:16:49 AM        lo     14.00     14.00      1.36      1.36      0.00      0.00      0.00      0.00
+12:16:49 AM   docker0      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+
+12:16:49 AM     IFACE   rxpck/s   txpck/s    rxkB/s    txkB/s   rxcmp/s   txcmp/s  rxmcst/s   %ifutil
+12:16:50 AM      eth0  19763.00   5101.00  <span class="hl">21999.10</span>    482.56      0.00      0.00      0.00      0.00
+12:16:50 AM        lo     20.00     20.00      3.25      3.25      0.00      0.00      0.00      0.00
+12:16:50 AM   docker0      0.00      0.00      0.00      0.00      0.00      0.00      0.00      0.00
+^C</code></pre></div>
+  <h3><span class="dot"></span>Every column</h3>
+  <div class="tbl"><table>
+    <tr><th>Column</th><th>Plain meaning</th><th>Healthy / warning sign</th></tr>
+    <tr><td><code>IFACE</code></td><td>The network interface: <code>eth0</code> is the main network card, <code>lo</code> is "loopback" (the server talking to itself), <code>docker0</code> is a virtual network for Docker containers.</td><td>Focus on the real card, here <code>eth0</code>.</td></tr>
+    <tr><td><code>rxpck/s</code></td><td>Packets <b>received</b> per second.</td><td>Not discussed in the article. About 19,000 here.</td></tr>
+    <tr><td><code>txpck/s</code></td><td>Packets <b>transmitted</b> (sent) per second.</td><td>Not discussed.</td></tr>
+    <tr><td><code>rxkB/s</code> <span class="star">★</span></td><td>Kilobytes received per second.</td><td>Workload. <span class="bad">Warning if close to the interface's limit.</span></td></tr>
+    <tr><td><code>txkB/s</code> <span class="star">★</span></td><td>Kilobytes sent per second.</td><td>Same check, in the other direction.</td></tr>
+    <tr><td><code>rxcmp/s</code>, <code>txcmp/s</code></td><td>Compressed packets received / sent per second (used by old dial-up-style links).</td><td>Normally 0.</td></tr>
+    <tr><td><code>rxmcst/s</code></td><td>Multicast packets received per second (one-to-many traffic).</td><td>Not discussed.</td></tr>
+    <tr><td><code>%ifutil</code> <span class="star">★</span></td><td>How full the interface is, as a percentage. For a full-duplex link (separate lanes each way) it takes the busier direction.</td><td>Useful when it works, but hard to measure correctly: here it shows <code>0.00</code>, which is clearly wrong.</td></tr>
+  </table></div>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 230" role="img" aria-label="A gauge showing 176 megabits per second of received traffic on a 1 gigabit per second link, about 18 percent full, with the unit conversion">
+      <g font-family="Literata, Georgia, serif">
+        <text x="16" y="28" font-weight="700" font-size="14" fill="var(--ink)">eth0 receive vs a 1 Gbit/s link</text>
+        <rect x="16" y="48" width="728" height="40" rx="10" fill="var(--page)" stroke="var(--c12)" stroke-width="2"/>
+        <rect x="16" y="48" width="128" height="40" rx="10" fill="var(--c12)"/>
+        <text x="80" y="73" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="var(--page)">176</text>
+        <text x="440" y="73" text-anchor="middle" font-size="13" fill="var(--ink-soft)">spare capacity: about 824 Mbit/s</text>
+        <g font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--ink-soft)"><text x="16" y="106">0</text><text x="144" y="106" text-anchor="middle">≈18%</text><text x="744" y="106" text-anchor="end">1000 Mbit/s</text></g>
+        <rect x="16" y="128" width="728" height="84" rx="12" style="fill:color-mix(in srgb, var(--c12) 10%, var(--page))" stroke="var(--rule)"/>
+        <text x="32" y="154" font-size="13.5" font-weight="700" fill="var(--ink)">The conversion</text>
+        <text x="32" y="178" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--ink)">22,000 kB/s ≈ 22 MB/s   × 8 bits per byte   = 176 Mbit/s</text>
+        <text x="32" y="200" font-size="12.5" fill="var(--ink-soft)">Tools count bytes (B); link speeds are sold in bits (b). Multiply by 8 before comparing.</text>
+      </g>
+    </svg>
+    <figcaption>The article's example: about 22 MB/s coming in on <code>eth0</code> is 176 Mbit/s, well under a 1 Gbit/s limit. If the line were nearly full, the network would be the bottleneck.</figcaption>
+  </figure>
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b>Throughput as workload</b>: how much is flowing in (<code>rxkB/s</code>) and out (<code>txkB/s</code>).</li>
+    <li><b>Has a limit been reached?</b> Convert to bits and compare with the interface speed. Here, receive is about 22 MB/s = 176 Mbit/s: "well under, say, a 1 Gbit/sec limit", as the article puts it.</li>
+    <li><b>Don't trust <code>%ifutil</code> blindly.</b> Netflix also measures interface utilization with Brendan Gregg's <a href="https://github.com/scotte/nicstat">nicstat</a> tool, and notes that it's hard to get right in both; in this example sar's value isn't working.</li>
+  </ul>
+</section>
+
+<!-- ============ 10 SAR TCP ============ -->
+<section class="chapter" id="sartcp" style="--hue:var(--c10)">
+  <div class="ch-head"><div class="ch-num">10</div><div class="ch-label">Command 9 · connections</div><h2>sar -n TCP,ETCP 1: connections and resends</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Active vs passive connections as a rough measure of load</li><li>Retransmits as a sign of network or server trouble</li></ul></div>
+  <div class="story"><p>A shop's phone line: <b>passive</b> calls are customers ringing in; <b>active</b> calls are the shop ringing its suppliers. Counting both tells you how busy the day is. If you keep having to say <b>"sorry, can you repeat that?"</b>, that's a retransmit: the line is bad, or someone is too overloaded to listen.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>Every second, counts new TCP connections in each direction, TCP data segments in and out, and TCP <b>errors</b> such as retransmits.</p>
+    <div class="code"><pre><code>sar -n TCP,ETCP 1</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>sar -n</dt><dd>network reports</dd><dt>TCP</dt><dd>TCP traffic: connections and segments</dd><dt>,ETCP</dt><dd>and TCP <b>E</b>rrors (the comma asks for both reports at once; no space)</dd><dt>1</dt><dd>every 1 second</dd></dl>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=9.%20sar">Netflix article · sar -n TCP,ETCP 1</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ sar -n TCP,ETCP 1
+Linux 3.13.0-49-generic (titanclusters-xxxxx)  07/14/2015    _x86_64_    (32 CPU)
+
+12:17:19 AM  active/s passive/s    iseg/s    oseg/s
+12:17:20 AM      <span class="hl">1.00</span>      0.00  10233.00  18846.00
+
+12:17:19 AM  atmptf/s  estres/s retrans/s isegerr/s   orsts/s
+12:17:20 AM      0.00      0.00      <span class="hl">0.00</span>      0.00      0.00
+
+12:17:20 AM  active/s passive/s    iseg/s    oseg/s
+12:17:21 AM      1.00      0.00   8359.00   6039.00
+
+12:17:20 AM  atmptf/s  estres/s retrans/s isegerr/s   orsts/s
+12:17:21 AM      0.00      0.00      0.00      0.00      0.00
+^C</code></pre></div>
+  <h3><span class="dot"></span>Every column</h3>
+  <div class="tbl"><table>
+    <tr><th>Column</th><th>Plain meaning</th><th>Healthy / warning sign</th></tr>
+    <tr><td><code>active/s</code> <span class="star">★</span></td><td>New connections <b>this server started</b> per second (it called <code>connect()</code>). Think "outbound", e.g. to a database.</td><td>A rough measure of load on the services <b>downstream</b>.</td></tr>
+    <tr><td><code>passive/s</code> <span class="star">★</span></td><td>New connections <b>others started to this server</b> per second (accepted with <code>accept()</code>). Think "inbound", e.g. web requests.</td><td>A rough measure of how much new work is arriving.</td></tr>
+    <tr><td><code>iseg/s</code></td><td>TCP segments (chunks of data) received per second.</td><td>Not discussed in the article.</td></tr>
+    <tr><td><code>oseg/s</code></td><td>TCP segments sent per second.</td><td>Not discussed.</td></tr>
+    <tr><td><code>atmptf/s</code></td><td>Connection attempts that <b>failed</b> per second.</td><td>Not discussed. Ideally 0.</td></tr>
+    <tr><td><code>estres/s</code></td><td>Established connections that were <b>reset</b> (cut off abruptly) per second.</td><td>Not discussed. Ideally 0.</td></tr>
+    <tr><td><code>retrans/s</code> <span class="star">★</span></td><td>TCP <b>retransmits</b> per second: data that had to be sent again because it wasn't acknowledged in time.</td><td><span class="ok">0 is good.</span> <span class="bad">Retransmits signal a network or server problem.</span> (Newer sar versions call it <code>retrseg/s</code>.)</td></tr>
+    <tr><td><code>isegerr/s</code></td><td>Segments received with errors (such as a bad checksum) per second.</td><td>Not discussed. Ideally 0.</td></tr>
+    <tr><td><code>orsts/s</code></td><td>Segments sent with the RST ("reset") flag per second: the server refusing or cutting off connections.</td><td>Not discussed.</td></tr>
+  </table></div>
+
+  <figure class="figure">
+    <svg viewBox="0 0 760 250" role="img" aria-label="A server in the middle: clients connect in on the left, counted as passive; the server connects out to a database on the right, counted as active; a repeated arrow shows a retransmit">
+      <defs><marker id="tcpArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-soft)"/></marker></defs>
+      <g font-family="Literata, Georgia, serif">
+        <rect x="16" y="40" width="130" height="44" rx="10" fill="var(--page)" stroke="var(--c9)" stroke-width="2"/><text x="81" y="67" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">Users</text>
+        <rect x="16" y="104" width="130" height="44" rx="10" fill="var(--page)" stroke="var(--c9)" stroke-width="2"/><text x="81" y="131" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">Other services</text>
+        <rect x="300" y="60" width="160" height="88" rx="14" style="fill:color-mix(in srgb, var(--c10) 16%, var(--page))" stroke="var(--c10)" stroke-width="2.5"/><text x="380" y="100" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">This server</text><text x="380" y="120" text-anchor="middle" font-size="12" fill="var(--ink-soft)">running sar</text>
+        <rect x="614" y="40" width="130" height="44" rx="10" fill="var(--page)" stroke="var(--c6)" stroke-width="2"/><text x="679" y="67" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">Database</text>
+        <rect x="614" y="104" width="130" height="44" rx="10" fill="var(--page)" stroke="var(--c6)" stroke-width="2"/><text x="679" y="131" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">Cache / APIs</text>
+        <g stroke="var(--ink-soft)" stroke-width="1.6" fill="none"><path d="M148 62L296 86" marker-end="url(#tcpArrow)"/><path d="M148 126L296 116" marker-end="url(#tcpArrow)"/><path d="M462 86L610 62" marker-end="url(#tcpArrow)"/><path d="M462 116L610 126" marker-end="url(#tcpArrow)"/></g>
+        <text x="222" y="40" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="var(--c9)">passive/s</text><text x="222" y="160" text-anchor="middle" font-size="12" fill="var(--ink-soft)">inbound: accepted</text>
+        <text x="537" y="40" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="var(--c6)">active/s</text><text x="537" y="160" text-anchor="middle" font-size="12" fill="var(--ink-soft)">outbound: connect()</text>
+        <g stroke="var(--warn)" stroke-width="1.8" fill="none"><path d="M300 206H420" stroke-dasharray="6 5"/><path d="M420 200L432 212M432 200L420 212"/><path d="M300 228H470" marker-end="url(#tcpArrow)"/></g>
+        <text x="490" y="214" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="var(--warn)">retrans/s</text><text x="490" y="232" font-size="12" fill="var(--ink-soft)">resent: bad network or busy server</text>
+      </g>
+    </svg>
+    <figcaption>Passive is roughly "connections coming in", active roughly "connections going out". The article warns this isn't strictly true: a connection from the server to itself (localhost to localhost) counts on both sides.</figcaption>
+  </figure>
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b><code>active</code> and <code>passive</code> as a rough load gauge</b>: new accepted connections (passive) and new downstream connections (active).</li>
+    <li><b>Retransmits.</b> Any steady number is a sign of trouble: either an <b>unreliable network</b> (such as the public internet) or a <b>server so overloaded it's dropping packets</b>.</li>
+    <li><b>In this example</b> there's just <b>one new connection per second</b> and no retransmits. Lots of segments are flowing, so (my reading, not the article's) most traffic is travelling over connections that stay open.</li>
+  </ul>
+</section>
+
+<!-- ============ 11 TOP ============ -->
+<section class="chapter" id="top" style="--hue:var(--c8)">
+  <div class="ch-head"><div class="ch-num">11</div><div class="ch-label">Command 10 · final check</div><h2>top: the live dashboard</h2></div>
+  <div class="ch-bar"></div>
+  <div class="learn"><b>In this chapter</b><ul><li>Reading top's five summary lines and its process table</li><li>Using top to double-check everything you saw earlier</li><li>Pausing a screen that keeps clearing</li></ul></div>
+  <div class="story"><p>After walking round every station of the kitchen, the manager steps back and <b>looks at the whole room at once</b>. If something looks very different from what they saw a minute ago, the rush is coming and going. That's what <code>top</code> is for at the end of the checklist.</p></div>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>A live, full-screen view of the whole server: load, tasks, CPU, memory, and the busiest processes, refreshed every few seconds.</p>
+    <div class="code"><pre><code>top</code></pre><button class="copy" type="button">Copy</button></div>
+    <dl class="parts"><dt>top</dt><dd>"table of processes", sorted with the top CPU users first</dd><dt>q</dt><dd>(a key, once it's running) quit</dd><dt>1</dt><dd>(a key) show each CPU on its own line, like mpstat</dd><dt>Ctrl+S / Ctrl+Q</dt><dd>(keys) pause / continue the screen, so a short spike doesn't vanish before you read it</dd></dl>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=10.%20top">Netflix article · top</a></div>
+  </div>
+  <div class="out"><div class="cap"><span>Example output (trimmed)</span><span>Netflix Tech Blog, 2015</span></div><pre><code>$ top
+top - 00:15:40 up 21:56,  1 user,  load average: 31.09, 29.87, 29.92
+Tasks: 871 total,   1 running, 868 sleeping,   0 stopped,   2 zombie
+%Cpu(s): <span class="hl">96.8 us</span>,  0.4 sy,  0.0 ni,  2.7 id,  0.1 wa,  0.0 hi,  0.0 si,  0.0 st
+KiB Mem:  25190241+total, 24921688 used, 22698073+free,    60448 buffers
+KiB Swap:        0 total,        0 used,        0 free.   554208 cached Mem
+
+   PID USER      PR  NI    VIRT    RES    SHR S  %CPU %MEM     TIME+ COMMAND
+ 20248 root      20   0  0.227t 0.012t  18748 S  <span class="hl">3090</span>  5.2  29812:58 java
+  4213 root      20   0 2722544  64640  44232 S  23.5  0.0 233:35.37 mesos-slave
+ 66128 titancl+  20   0   24344   2332   1172 R   1.0  0.0   0:00.07 top
+  5235 root      20   0 38.227g 547004  49996 S   0.7  0.2   2:02.74 java
+  4299 root      20   0 20.015g 2.682g  16836 S   0.3  1.1  33:14.42 java
+     1 root      20   0   33620   2920   1496 S   0.0  0.0   0:03.82 init
+     2 root      20   0       0      0      0 S   0.0  0.0   0:00.02 kthreadd
+[...]</code></pre></div>
+  <h3><span class="dot"></span>The five summary lines</h3>
+  <div class="tbl"><table>
+    <tr><th>Line</th><th>Plain meaning</th><th>In this example</th></tr>
+    <tr><td><code>top - 00:15:40 up 21:56 …</code></td><td>The same line as <a href="#uptime"><code>uptime</code></a>.</td><td>Load now steady around 30 on all three averages.</td></tr>
+    <tr><td><code>Tasks:</code></td><td>How many processes exist and their state: <b>running</b>, <b>sleeping</b> (waiting for something), <b>stopped</b> (paused), <b>zombie</b> (finished, but its parent hasn't collected it yet).</td><td>871 tasks, 2 zombies. A couple of zombies is harmless; they use no CPU.</td></tr>
+    <tr><td><code>%Cpu(s):</code></td><td>The CPU split, like vmstat: <code>us</code> user, <code>sy</code> system, <code>ni</code> low-priority user, <code>id</code> idle, <code>wa</code> I/O wait, <code>hi</code> hardware interrupts, <code>si</code> <b>software interrupts</b>, <code>st</code> stolen.</td><td>96.8% user: same story as before.</td></tr>
+    <tr><td><code>KiB Mem:</code></td><td>Memory in KiB: total, used, free, buffers. A <code>+</code> at the end means the number was too wide and got cut off.</td><td>About 240 GB total (the same machine as the <code>free -m</code> example), mostly free.</td></tr>
+    <tr><td><code>KiB Swap:</code></td><td>Swap total, used, free, then <b>cached Mem</b> (the page cache).</td><td>No swap. About 540 MB cached.</td></tr>
+  </table></div>
+  <div class="note careful"><span class="k">Same letters, different meaning</span><p>In <code>top</code>, <code>si</code> means <b>software interrupts</b> (CPU time). In <code>vmstat</code>, <code>si</code> means <b>swap-in</b> (memory). Don't mix them up.</p></div>
+  <h3><span class="dot"></span>The process table, column by column</h3>
+  <div class="tbl"><table>
+    <tr><th>Column</th><th>Plain meaning</th><th>In this example / what to watch</th></tr>
+    <tr><td><code>PID</code></td><td>Process ID.</td><td>20248 is the big one.</td></tr>
+    <tr><td><code>USER</code></td><td>Who it runs as. A <code>+</code> means the name was cut short.</td><td>Mostly <code>root</code>.</td></tr>
+    <tr><td><code>PR</code></td><td>Scheduling priority the kernel uses.</td><td>20 is normal.</td></tr>
+    <tr><td><code>NI</code></td><td>"Nice" value: negative = higher priority, positive = lower.</td><td>0 is normal.</td></tr>
+    <tr><td><code>VIRT</code></td><td>Virtual memory: everything the process has <b>reserved</b>, used or not. <code>t</code> = terabytes, <code>g</code> = gigabytes.</td><td>0.227 TB for java: big, but reserved isn't the same as used.</td></tr>
+    <tr><td><code>RES</code></td><td><b>Resident</b> memory: physical RAM it's actually using.</td><td>About 12 GB (0.012t).</td></tr>
+    <tr><td><code>SHR</code></td><td>The part of RES that could be shared with other processes.</td><td>—</td></tr>
+    <tr><td><code>S</code></td><td>State: <code>R</code> running, <code>S</code> sleeping, <code>D</code> waiting on I/O (uninterruptible), <code>T</code> stopped, <code>Z</code> zombie.</td><td>Many <code>D</code> states would point to disks.</td></tr>
+    <tr><td><code>%CPU</code></td><td>CPU used since the last refresh, where 100 = one whole CPU.</td><td><span class="bad">3090 ≈ 31 CPUs</span> for one java process.</td></tr>
+    <tr><td><code>%MEM</code></td><td>Share of physical memory (RES ÷ total).</td><td>5.2%.</td></tr>
+    <tr><td><code>TIME+</code></td><td>Total CPU time used since it started (minutes:seconds.hundredths).</td><td>29,812 minutes: about 500 hours of CPU time in under a day of uptime, because it uses ~30 CPUs at once.</td></tr>
+    <tr><td><code>COMMAND</code></td><td>The program's name.</td><td><code>java</code>, <code>mesos-slave</code>, <code>top</code> itself, <code>init</code>, kernel threads.</td></tr>
+  </table></div>
+  <p>Note that the java process here has a different PID from the two in the <code>pidstat</code> example: the article's outputs were captured at different times on this cluster, so don't expect the numbers to line up exactly.</p>
+  <h3><span class="dot"></span>What to look for</h3>
+  <ul>
+    <li><b>Does anything look wildly different</b> from what the earlier commands showed? If so, the load is <b>variable</b>: it comes and goes.</li>
+    <li><b>Its weakness:</b> because the screen redraws, it's hard to spot patterns over time. Rolling tools like <code>vmstat</code> and <code>pidstat</code> are better for that. A brief spike can vanish before you read it unless you pause quickly with <kbd>Ctrl</kbd>+<kbd>S</kbd> (continue with <kbd>Ctrl</kbd>+<kbd>Q</kbd>).</li>
+  </ul>
+</section>
+
+<!-- ============ 12 CHECKLIST ============ -->
+<section class="chapter" id="checklist" style="--hue:var(--c11)">
+  <div class="ch-head"><div class="ch-num">12</div><div class="ch-label">Keep this handy</div><h2>Your 60-second checklist</h2></div>
+  <div class="ch-bar"></div>
+  <p>Here are all ten commands in one block. Run them one at a time, in order, and press <kbd>Ctrl</kbd>+<kbd>C</kbd> after a few lines of each repeating one. Comments after <code>#</code> remind you what to look for.</p>
+  <div class="cmd">
+    <p class="does"><span class="tag">What it does</span>The whole first minute. Copy it into your notes, or keep it next to your terminal.</p>
+    <div class="code"><pre><code>uptime            <span class="c"># load 1/5/15: rising or falling? compare with nproc</span>
+dmesg | tail      <span class="c"># errors: oom-killer, dropped requests, I/O errors</span>
+vmstat 1          <span class="c"># r &gt; CPUs? si/so &gt; 0? us+sy busy? wa steady? sy &gt; 20%?</span>
+mpstat -P ALL 1   <span class="c"># one hot CPU = single-threaded app?</span>
+pidstat 1         <span class="c"># which processes use the CPU? (100% = 1 CPU)</span>
+iostat -xz 1      <span class="c"># await high? avgqu-sz &gt; 1? %util &gt; 60%?</span>
+free -m           <span class="c"># buffers/cache near zero? use -/+ row or "available"</span>
+sar -n DEV 1      <span class="c"># rxkB/s, txkB/s vs interface speed (x8 for bits)</span>
+sar -n TCP,ETCP 1 <span class="c"># active/passive load; retrans &gt; 0?</span>
+top               <span class="c"># anything wildly different? Ctrl+S pause, q quit</span></code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="result">Need <code>mpstat</code>, <code>pidstat</code>, <code>iostat</code> or <code>sar</code>? Install <b>sysstat</b> first (<a href="#install">chapter 00</a>).</p>
+    <div class="foot"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=First%2060%20Seconds%3A%20Summary">Netflix article · the ten commands</a></div>
+  </div>
+
+  <h3><span class="dot"></span>Printable checklist</h3>
+  <p>Tick each step as you go. Your ticks are saved in this browser; clear them before the next investigation. The print button prints just this checklist.</p>
+  <div class="btnrow"><button type="button" class="btn" id="printList">Print this checklist</button><button type="button" class="btn" id="clearList">Clear ticks</button></div>
+  <p class="progress" id="prog" aria-live="polite"></p>
+  <ul class="check" id="checks">
+    <li><label><input type="checkbox" id="k1"><span><b>1 · <code>uptime</code></b>: note the three load averages and the CPU count. Rising = happening now; 1-minute far below 15-minute = you may be too late.</span></label></li>
+    <li><label><input type="checkbox" id="k2"><span><b>2 · <code>dmesg | tail</code></b>: any OOM kills, dropped connections or disk errors?</span></label></li>
+    <li><label><input type="checkbox" id="k3"><span><b>3 · <code>vmstat 1</code></b>: skip line 1. <code>r</code> above the CPU count? <code>si</code>/<code>so</code> above 0? Busy = <code>us</code>+<code>sy</code>; steady <code>wa</code>; <code>sy</code> over 20%?</span></label></li>
+    <li><label><input type="checkbox" id="k4"><span><b>4 · <code>mpstat -P ALL 1</code></b>: are all CPUs equally busy, or is one hot?</span></label></li>
+    <li><label><input type="checkbox" id="k5"><span><b>5 · <code>pidstat 1</code></b>: which processes are at the top of <code>%CPU</code>? Copy the output into your notes.</span></label></li>
+    <li><label><input type="checkbox" id="k6"><span><b>6 · <code>iostat -xz 1</code></b>: workload (<code>r/s</code>, <code>w/s</code>, kB/s), then <code>await</code>, <code>avgqu-sz</code> above 1, <code>%util</code> above 60%.</span></label></li>
+    <li><label><input type="checkbox" id="k7"><span><b>7 · <code>free -m</code></b>: are buffers and cache near zero? Read the <code>-/+</code> row or <code>available</code>.</span></label></li>
+    <li><label><input type="checkbox" id="k8"><span><b>8 · <code>sar -n DEV 1</code></b>: convert <code>rxkB/s</code>/<code>txkB/s</code> to Mbit/s and compare with the link speed.</span></label></li>
+    <li><label><input type="checkbox" id="k9"><span><b>9 · <code>sar -n TCP,ETCP 1</code></b>: new connections in/out per second; any <code>retrans/s</code>?</span></label></li>
+    <li><label><input type="checkbox" id="k10"><span><b>10 · <code>top</code></b>: does anything look very different from steps 1–9? If so, the load is variable.</span></label></li>
+    <li><label><input type="checkbox" id="k11"><span><b>Write it down</b>: for CPU, memory, disk, network and errors, note "cleared" or "suspect".</span></label></li>
+  </ul>
+</section>
+
+<!-- ============ 13 CASE ============ -->
+<section class="chapter" id="case" style="--hue:var(--c1)">
+  <div class="ch-head"><div class="ch-num">13</div><div class="ch-label">Putting it together</div><h2>Detective story: the sluggish shop</h2></div>
+  <div class="ch-bar"></div>
+  <div class="note careful"><span class="k">Made-up example</span><p>This server, its numbers and the cause are <b>invented for teaching</b>. The outputs are shortened. The method is the article's; the story isn't from it.</p></div>
+  <p>An online shop runs on one Linux server with <b>8 CPUs</b> and <b>16 GB of memory</b>. Customers say pages take ten seconds to load. You log in and start the clock.</p>
+  <ol class="steps">
+    <li><b>0:00 · uptime.</b> Load is high and rising, so the problem is happening now, and you haven't arrived too late.
+      <div class="cmd"><div class="code"><pre><code>load average: 14.20, 11.80, 3.10   <span class="c"># 14 on 8 CPUs, up from 3</span></code></pre><button class="copy" type="button">Copy</button></div></div></li>
+    <li><b>0:06 · dmesg | tail.</b> No OOM kills, no dropped connections, no disk errors. <b>Errors: cleared</b> (for now).</li>
+    <li><b>0:12 · vmstat 1.</b> Skipping line 1, the clues pile up:
+      <div class="cmd"><div class="code"><pre><code> r  b  swpd  free  buff  cache   si   so    bi   bo ... us sy id wa st
+ 2 11 2150000 98000  1200 140000  1210 2380  9800  2600 ... 12  8 35 45  0</code></pre><button class="copy" type="button">Copy</button></div></div>
+      <code>r</code> is only 2, well under 8 CPUs, so <b>CPU isn't saturated</b>. Yet load is 14: most of it must be the 11 tasks in <code>b</code>, blocked on disk (load counts those too). <code>si</code>/<code>so</code> are non-zero: <b>the server is swapping, so it's out of memory</b>. <code>wa</code> is a steady 45%: <b>suspect the disk</b>.</li>
+    <li><b>0:18 · mpstat -P ALL 1.</b> All 8 CPUs look alike: low <code>%usr</code>, high <code>%iowait</code>. No hot CPU. <b>Single-thread problem: cleared.</b></li>
+    <li><b>0:24 · pidstat 1.</b> Nobody is hogging CPU: the shop's java process uses about 60% (well under one CPU), and the kernel's <code>kswapd0</code> (the thread that moves memory to swap) shows up too. <b>CPU: cleared.</b></li>
+    <li><b>0:30 · iostat -xz 1.</b> The disk is drowning:
+      <div class="cmd"><div class="code"><pre><code>Device:  r/s   w/s  rkB/s  wkB/s  avgqu-sz  await  %util
+xvda     910   140   9800   2600     18.40  141.2  98.70</code></pre><button class="copy" type="button">Copy</button></div></div>
+      <code>%util</code> near 100, a queue of 18 and 141 ms per request: <b>disk saturated</b>, mostly by <b>reads</b>.</li>
+    <li><b>0:36 · free -m.</b> Here's the root of it:
+      <div class="cmd"><div class="code"><pre><code>              total   used   free  shared  buff/cache  available
+Mem:          15885  15651     96      40         138        180
+Swap:          4095   2100   1995</code></pre><button class="copy" type="button">Copy</button></div></div>
+      The caches have shrunk to almost nothing and swap is in use. Without its file cache, the shop has to read everything from disk, which explains the flood of reads in iostat. <b>Memory: the main suspect.</b></li>
+    <li><b>0:42 · sar -n DEV 1.</b> <code>eth0</code> receives about 900 kB/s = 7 Mbit/s on a 1 Gbit/s link. <b>Network bandwidth: cleared.</b></li>
+    <li><b>0:48 · sar -n TCP,ETCP 1.</b> About 40 new inbound connections a second (normal for this shop) and <code>retrans/s</code> 0. <b>Network errors: cleared.</b></li>
+    <li><b>0:54 · top.</b> Sorted by memory (press <kbd>M</kbd>), the java process shows <code>RES</code> of 13.9 GB and <code>%MEM</code> 88, and several tasks sit in state <code>D</code>. That matches everything above.</li>
+  </ol>
+  <figure class="figure">
+    <svg viewBox="0 0 760 170" role="img" aria-label="Cause and effect chain: java memory grows, caches shrink and swapping starts, the disk is flooded with reads, requests wait, pages are slow">
+      <defs><marker id="caseArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink-soft)"/></marker></defs>
+      <g font-family="Literata, Georgia, serif" text-anchor="middle">
+        <g stroke="var(--ink-soft)" stroke-width="1.6" fill="none"><path d="M148 70H160" marker-end="url(#caseArrow)"/><path d="M300 70H312" marker-end="url(#caseArrow)"/><path d="M452 70H464" marker-end="url(#caseArrow)"/><path d="M604 70H616" marker-end="url(#caseArrow)"/></g>
+        <rect x="16" y="36" width="132" height="68" rx="12" fill="var(--page)" stroke="var(--c6)" stroke-width="2"/><text x="82" y="64" font-size="13.5" font-weight="700" fill="var(--ink)">java grows</text><text x="82" y="84" font-size="11.5" fill="var(--ink-soft)">top RES 13.9 GB</text>
+        <rect x="164" y="36" width="136" height="68" rx="12" fill="var(--page)" stroke="var(--c6)" stroke-width="2"/><text x="232" y="64" font-size="13.5" font-weight="700" fill="var(--ink)">cache squeezed</text><text x="232" y="84" font-size="11.5" fill="var(--ink-soft)">free -m, vmstat si/so</text>
+        <rect x="316" y="36" width="136" height="68" rx="12" fill="var(--page)" stroke="var(--c7)" stroke-width="2"/><text x="384" y="64" font-size="13.5" font-weight="700" fill="var(--ink)">disk flooded</text><text x="384" y="84" font-size="11.5" fill="var(--ink-soft)">iostat %util 99</text>
+        <rect x="468" y="36" width="136" height="68" rx="12" fill="var(--page)" stroke="var(--c4)" stroke-width="2"/><text x="536" y="64" font-size="13.5" font-weight="700" fill="var(--ink)">tasks wait</text><text x="536" y="84" font-size="11.5" fill="var(--ink-soft)">vmstat b, wa · load 14</text>
+        <rect x="620" y="36" width="124" height="68" rx="12" style="fill:color-mix(in srgb, var(--c1) 14%, var(--page))" stroke="var(--c1)" stroke-width="2"/><text x="682" y="64" font-size="13.5" font-weight="700" fill="var(--ink)">slow pages</text><text x="682" y="84" font-size="11.5" fill="var(--ink-soft)">what users feel</text>
+        <text x="380" y="146" font-size="12.5" fill="var(--ink-soft)">The loudest symptom (a saturated disk) wasn't the cause. Memory pressure upstream was.</text>
+      </g>
+    </svg>
+    <figcaption>The chain of cause and effect in this made-up case. Follow the arrows backwards from what users feel to where it starts.</figcaption>
+  </figure>
+  <h3><span class="dot"></span>The verdict, after one minute</h3>
+  <p><b>Errors, CPU and network: cleared.</b> The java process's memory has grown so large that Linux lost its file cache and started swapping; the disk is now flooded with reads, and every request waits on it. The next step is no longer "look at everything", it's a sharp question: <b>why did java's memory grow?</b> (A recent release? A bigger heap setting? A memory leak?) That's where deeper tools and the application's own logs come in.</p>
+  <div class="note tip"><span class="k">The habit to steal</span><p>Write down what you cleared, not just what you found. "Not CPU, not network, not errors" is what let you trust the memory clue so quickly.</p></div>
+</section>
+
+<!-- ============ 14 NEXT ============ -->
+<section class="chapter" id="next" style="--hue:var(--c9)">
+  <div class="ch-head"><div class="ch-num">14</div><div class="ch-label">Going further</div><h2>After the first minute</h2></div>
+  <div class="ch-bar"></div>
+  <p>The ten commands are a <b>triage</b>, not a diagnosis. The article ends by pointing at what comes next: many more commands and methods for digging deeper.</p>
+  <div class="watchrow"><a class="watch" href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55#:~:text=Follow%2Don%20Analysis">Netflix article · follow-on analysis</a></div>
+  <h3><span class="dot"></span>What the article recommends</h3>
+  <ul>
+    <li><b>Linux Performance Tools (Velocity 2015).</b> Brendan Gregg's 90-minute tutorial, which works through more than 40 commands across <b>observability</b> (watching), <b>benchmarking</b> (testing), <b>tuning</b>, <b>static performance tuning</b> (checking configuration), <b>profiling</b> and <b>tracing</b>. <a href="https://netflixtechblog.com/netflix-at-velocity-2015-linux-performance-tools-51964ddb81cf">Read the Netflix post with the video and slides</a>.</li>
+    <li><b>The USE method.</b> The checklist idea from <a href="#use-method">chapter 01</a>, explained in full on <a href="https://www.brendangregg.com/usemethod.html">Brendan Gregg's site</a>, with a <a href="https://www.brendangregg.com/USEmethod/use-linux.html">Linux-specific checklist</a> of which tool shows each metric.</li>
+    <li><b>Atlas and Vector.</b> Netflix's own monitoring tools, mentioned at the start of the article: <a href="https://netflixtechblog.com/introducing-atlas-netflixs-primary-telemetry-platform-bd31f4d8ed9a">Atlas</a> watches the whole fleet, and <a href="https://netflixtechblog.com/introducing-vector-netflixs-on-host-performance-monitoring-tool-c0d3058c3f6f">Vector</a> shows detailed metrics for one server in the browser, on demand.</li>
+    <li><b>The man pages.</b> For the exact meaning of any column, the article sends you to each tool's manual (<code>man iostat</code>, and so on). Links are in the <a href="#refs">References</a>.</li>
+  </ul>
+  <h3><span class="dot"></span>More methods from the same author</h3>
+  <p>Brendan Gregg keeps a long catalogue of <a href="https://www.brendangregg.com/methodology.html">performance analysis methodologies</a>. Two you've already used without knowing their names: the <b>ad hoc checklist</b> (this whole book) and <b>process of elimination</b> (clearing suspects). His <a href="https://www.brendangregg.com/linuxperf.html">Linux Performance</a> page gathers his tools, talks and articles in one place.</p>
+  <h3><span class="dot"></span>The article's conclusion, in a sentence</h3>
+  <p>In about a minute, with tools that are already on the server, you can get a high-level view of how hard every resource is working and which processes are responsible: check errors and saturation first, clear what's healthy, and only then reach for the heavier tools. The article closes by noting that tackling reliability and performance at Netflix's scale is a passion of the team, and that they were hiring.</p>
+</section>
+
+<!-- ============ A ARTICLE ============ -->
+<section class="chapter" id="article" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">A</div><div class="ch-label">Appendix</div><h2>The article, part by part</h2></div>
+  <div class="ch-bar"></div>
+  <p><b><a href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55">Linux Performance Analysis in 60,000 Milliseconds</a></b>, by Brendan Gregg and the Netflix Performance Engineering team, Netflix Tech Blog, 30 November 2015 (about an 11-minute read). The same article is also at <a href="https://medium.com/netflix-techblog/linux-performance-analysis-in-60-000-milliseconds-accc10403c55">medium.com/netflix-techblog</a>, and was first published at techblog.netflix.com.</p>
+  <div class="tbl"><table>
+    <tr><th>Article section</th><th>What it covers</th><th>In this book</th></tr>
+    <tr><td>Introduction</td><td>The question "what do you check in the first minute?"; Netflix's EC2 fleet; Atlas and Vector; why standard tools still matter.</td><td><a href="#why">01</a></td></tr>
+    <tr><td>First 60 Seconds: Summary</td><td>The ten commands; errors and saturation before utilization; the definition of saturation; the sysstat package; the USE method; clearing resources by elimination; see the man pages.</td><td><a href="#why">01</a>, <a href="#begin">00</a>, <a href="#checklist">12</a></td></tr>
+    <tr><td>1. uptime</td><td>Load averages; CPU plus uninterruptible I/O on Linux; damped 1/5/15-minute averages; arriving too late; the 30 vs 19 example.</td><td><a href="#uptime">02</a></td></tr>
+    <tr><td>2. dmesg | tail</td><td>The last 10 kernel messages; an OOM kill and a TCP SYN-flood drop; "don't miss this step".</td><td><a href="#dmesg">03</a></td></tr>
+    <tr><td>3. vmstat 1</td><td>Skipping the first line; <code>r</code> vs CPU count; <code>free</code>; <code>si</code>/<code>so</code>; <code>us</code>/<code>sy</code>/<code>id</code>/<code>wa</code>/<code>st</code>; wait I/O as idle; system time over 20%; the app-bound example.</td><td><a href="#vmstat">04</a></td></tr>
+    <tr><td>4. mpstat -P ALL 1</td><td>Per-CPU breakdown; imbalance; a hot CPU as a single-threaded app.</td><td><a href="#mpstat">05</a></td></tr>
+    <tr><td>5. pidstat 1</td><td>Rolling per-process summary; keeping a record; two java processes; 1591% ≈ 16 CPUs.</td><td><a href="#pidstat">06</a></td></tr>
+    <tr><td>6. iostat -xz 1</td><td>Workload columns; <code>await</code>; <code>avgqu-sz</code>; <code>%util</code> thresholds; logical devices over many disks; asynchronous I/O hiding latency.</td><td><a href="#iostat">07</a></td></tr>
+    <tr><td>7. free -m</td><td>Buffers and cache; near-zero caches mean more disk I/O; the <code>-/+ buffers/cache</code> row; linuxatemyram; the ZFS caveat.</td><td><a href="#free">08</a></td></tr>
+    <tr><td>8. sar -n DEV 1</td><td>Throughput as workload; 22 MB/s = 176 Mbit/s vs 1 Gbit/s; <code>%ifutil</code> and nicstat.</td><td><a href="#sardev">09</a></td></tr>
+    <tr><td>9. sar -n TCP,ETCP 1</td><td><code>active/s</code>, <code>passive/s</code>, <code>retrans/s</code>; inbound vs outbound (not strictly); retransmits as network or server trouble.</td><td><a href="#sartcp">10</a></td></tr>
+    <tr><td>10. top</td><td>Re-checking earlier metrics; variable load; hard to see patterns; Ctrl-S / Ctrl-Q.</td><td><a href="#top">11</a></td></tr>
+    <tr><td>Follow-on Analysis</td><td>The Velocity 2015 Linux Performance Tools tutorial (40+ commands); the team is hiring.</td><td><a href="#next">14</a></td></tr>
+    <tr><td>See also</td><td>Links to Introducing Atlas, Introducing Vector, and Netflix at Velocity 2015.</td><td><a href="#next">14</a>, <a href="#refs">D</a></td></tr>
+  </table></div>
+  <p>Not from the article: the beginner primer in <a href="#begin">chapter 00</a>, the made-up case in <a href="#case">chapter 13</a>, the meanings of columns the article doesn't discuss (taken from the man pages), and the notes about newer tool versions.</p>
+</section>
+
+<!-- ============ B WORDS ============ -->
+<section class="chapter" id="words" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">B</div><div class="ch-label">Appendix</div><h2>Word list</h2></div>
+  <div class="ch-bar"></div>
+  <dl class="glossary">
+    <dt>await</dt><dd>Average time a disk request takes, including waiting in the queue, in milliseconds.</dd>
+    <dt>avgqu-sz</dt><dd>Average number of requests queued at or being served by a disk. Called <code>aqu-sz</code> in newer iostat.</dd>
+    <dt>Buffers</dt><dd>Memory the kernel uses to cache raw disk blocks.</dd>
+    <dt>Cache (page cache)</dt><dd>Memory holding copies of recently used files, handed back to programs when needed.</dd>
+    <dt>Core / CPU</dt><dd>One worker inside the processor. Tools count each as one "CPU".</dd>
+    <dt>Context switch</dt><dd>A CPU switching from one task to another.</dd>
+    <dt>Exonerate / clear</dt><dd>Check a resource, find it healthy, and cross it off the suspect list.</dd>
+    <dt>Interface</dt><dd>A network connection point, such as <code>eth0</code> (a network card) or <code>lo</code> (loopback).</dd>
+    <dt>Interrupt</dt><dd>A signal from hardware asking the CPU for attention.</dd>
+    <dt>I/O</dt><dd>Input/output: reading and writing, usually to disks or the network.</dd>
+    <dt>Kernel</dt><dd>The core of Linux, which shares hardware between programs.</dd>
+    <dt>Load average</dt><dd>On Linux, the average number of tasks running, waiting for a CPU, or blocked on I/O, over about 1, 5 and 15 minutes.</dd>
+    <dt>Man page</dt><dd>A tool's built-in manual: <code>man vmstat</code>.</dd>
+    <dt>OOM killer</dt><dd>The kernel's last resort when memory runs out: it kills a process to free memory.</dd>
+    <dt>PID</dt><dd>Process ID: the number of a running program.</dd>
+    <dt>Process</dt><dd>A running program.</dd>
+    <dt>Retransmit</dt><dd>TCP data sent again because it wasn't acknowledged in time.</dd>
+    <dt>Run queue (<code>r</code>)</dt><dd>Tasks running on, or waiting for, a CPU.</dd>
+    <dt>Saturation</dt><dd>More work than a resource can handle, seen as a queue or as waiting time.</dd>
+    <dt>Single-threaded</dt><dd>A program that can only use one CPU at a time.</dd>
+    <dt>Stolen time (<code>st</code>)</dt><dd>Time a virtual machine wanted the CPU but the host gave it to another guest.</dd>
+    <dt>Swap</dt><dd>Disk space used as overflow memory; much slower than RAM.</dd>
+    <dt>sysstat</dt><dd>The package that provides <code>mpstat</code>, <code>pidstat</code>, <code>iostat</code> and <code>sar</code>.</dd>
+    <dt>System time (<code>sy</code>)</dt><dd>CPU time spent inside the kernel.</dd>
+    <dt>TCP</dt><dd>The protocol most network connections use, which guarantees delivery by resending lost data.</dd>
+    <dt>USE method</dt><dd>Check every resource for Utilization, Saturation and Errors.</dd>
+    <dt>User time (<code>us</code>)</dt><dd>CPU time spent running programs' own code.</dd>
+    <dt>Utilization</dt><dd>How busy a resource is, usually as a percentage of time.</dd>
+    <dt>Wait I/O (<code>wa</code>)</dt><dd>CPU idle time while tasks wait for disk.</dd>
+    <dt>Zombie</dt><dd>A finished process whose parent hasn't collected its exit status yet. Harmless in small numbers.</dd>
+  </dl>
+</section>
+
+<!-- ============ C QUIZ ============ -->
+<section class="chapter" id="quiz" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">C</div><div class="ch-label">Appendix</div><h2>Check yourself</h2></div>
+  <div class="ch-bar"></div>
+  <p>Try to answer each one before opening it.</p>
+  <div class="quiz">
+    <details><summary><span>Your load averages are 2.1, 9.8, 18.5. What does that suggest?</span></summary><div class="ans"><p>Load is <b>falling</b>: the 1-minute value is far below the 15-minute one. The problem may already be over, and you may have logged in too late to see it. See <a href="#uptime">chapter 02</a>.</p></div></details>
+    <details><summary><span>On Linux, what two kinds of task does the load average count?</span></summary><div class="ans"><p>Tasks running on or waiting for a CPU, <b>and</b> tasks blocked in uninterruptible I/O (usually disk). That's why load alone can't tell you whether the CPU or the disk is the problem.</p></div></details>
+    <details><summary><span>Why should you never skip <code>dmesg | tail</code>?</span></summary><div class="ans"><p>Because errors are the easiest signal to interpret. One line about the OOM killer or dropped TCP requests can explain the whole slowdown. See <a href="#dmesg">chapter 03</a>.</p></div></details>
+    <details><summary><span>A server has 16 CPUs and <code>vmstat</code> shows <code>r</code> steady at 40. What does that mean?</span></summary><div class="ans"><p>CPU <b>saturation</b>: more runnable tasks than CPUs, so tasks are queuing for a turn. <code>r</code> is a better saturation signal than load average because it leaves out disk waiting.</p></div></details>
+    <details><summary><span><code>si</code> and <code>so</code> in vmstat are in the hundreds. What's going on?</span></summary><div class="ans"><p>The server is <b>swapping</b>: moving memory to and from disk. Non-zero swap-ins and swap-outs mean it's out of memory.</p></div></details>
+    <details><summary><span>Which vmstat CPU column hints at a disk bottleneck, and why is it a kind of "idle"?</span></summary><div class="ans"><p><code>wa</code> (wait I/O). The CPUs are idle, but only because the tasks that would use them are waiting for disk. A steady amount points to the disks.</p></div></details>
+    <details><summary><span><code>mpstat</code> shows CPU 5 at 100% and the other seven near 3%. What's a likely explanation?</span></summary><div class="ans"><p>A <b>single-threaded application</b> that can only use one CPU. Adding CPUs won't speed it up. See <a href="#mpstat">chapter 05</a>.</p></div></details>
+    <details><summary><span><code>pidstat</code> shows a process at 800% CPU. How many CPUs is it using?</span></summary><div class="ans"><p>About <b>8</b>. <code>%CPU</code> is added up across CPUs, so 100% equals one full CPU.</p></div></details>
+    <details><summary><span>In iostat, a disk shows <code>%util</code> 97, <code>avgqu-sz</code> 12 and <code>await</code> 90 ms. Is it saturated? Is there a case where 100% <code>%util</code> isn't full?</span></summary><div class="ans"><p>Yes, all three point to saturation: busy almost all the time, a long queue, and slow requests. But if the device is a <b>logical disk spread over many physical disks</b> (or a device that serves many requests in parallel), 100% may only mean "always at least one request in progress", with spare capacity behind it.</p></div></details>
+    <details><summary><span><code>free -m</code> shows only 300 MB free on a 64 GB server. Should you panic?</span></summary><div class="ans"><p>Not yet. Linux uses spare memory as cache and gives it back on demand. Look at the <code>-/+ buffers/cache</code> row, or the <code>available</code> column on newer systems. Worry if buffers and cache are <b>near zero</b> or swap is being used.</p></div></details>
+    <details><summary><span><code>sar -n DEV</code> shows <code>txkB/s</code> of 110,000 on a 1 Gbit/s link. Is the network a problem?</span></summary><div class="ans"><p>Probably. 110,000 kB/s ≈ 110 MB/s × 8 = <b>880 Mbit/s</b>, close to the 1,000 Mbit/s limit. Remember to multiply bytes by 8 before comparing with link speed.</p></div></details>
+    <details><summary><span>What can a steady non-zero <code>retrans/s</code> mean?</span></summary><div class="ans"><p>A network or server problem: an unreliable network (such as the public internet), or a server so overloaded it's dropping packets. See <a href="#sartcp">chapter 10</a>.</p></div></details>
+  </div>
+</section>
+
+<!-- ============ D REFS ============ -->
+<section class="chapter" id="refs" style="--hue:var(--c0)">
+  <div class="ch-head"><div class="ch-num">D</div><div class="ch-label">Appendix</div><h2>References</h2></div>
+  <div class="ch-bar"></div>
+  <h3><span class="dot"></span>The source article</h3>
+  <ul class="refs">
+    <li><a href="https://netflixtechblog.com/linux-performance-analysis-in-60-000-milliseconds-accc10403c55">Linux Performance Analysis in 60,000 Milliseconds</a>. Brendan Gregg and the Netflix Performance Engineering team, Netflix Tech Blog, 30 Nov 2015. <small>Also at medium.com/netflix-techblog. All example outputs in this book come from here.</small></li>
+  </ul>
+  <h3><span class="dot"></span>Linked from the article</h3>
+  <ul class="refs">
+    <li><a href="https://www.brendangregg.com/usemethod.html">The USE Method</a>. Brendan Gregg.</li>
+    <li><a href="https://netflixtechblog.com/netflix-at-velocity-2015-linux-performance-tools-51964ddb81cf">Netflix at Velocity 2015: Linux Performance Tools</a>. Netflix Tech Blog, 3 Aug 2015.</li>
+    <li><a href="https://netflixtechblog.com/introducing-vector-netflixs-on-host-performance-monitoring-tool-c0d3058c3f6f">Introducing Vector: Netflix's On-Host Performance Monitoring Tool</a>. Netflix Tech Blog, 8 Apr 2015.</li>
+    <li><a href="https://netflixtechblog.com/introducing-atlas-netflixs-primary-telemetry-platform-bd31f4d8ed9a">Introducing Atlas: Netflix's Primary Telemetry Platform</a>. Netflix Tech Blog, 12 Dec 2014.</li>
+    <li><a href="https://www.linuxatemyram.com/">Linux ate my RAM!</a> <small>Why low "free" memory is normal.</small></li>
+    <li><a href="https://github.com/scotte/nicstat">nicstat</a>. <small>Network interface statistics tool.</small></li>
+  </ul>
+  <h3><span class="dot"></span>Further reading by Brendan Gregg</h3>
+  <ul class="refs">
+    <li><a href="https://www.brendangregg.com/USEmethod/use-linux.html">USE Method: Linux Performance Checklist</a>.</li>
+    <li><a href="https://www.brendangregg.com/methodology.html">Performance Analysis Methodology</a>.</li>
+    <li><a href="https://www.brendangregg.com/linuxperf.html">Linux Performance</a>. <small>Tools, talks and articles, including this one.</small></li>
+  </ul>
+  <h3><span class="dot"></span>Manual pages (man7.org)</h3>
+  <ul class="refs">
+    <li><a href="https://man7.org/linux/man-pages/man1/uptime.1.html">uptime(1)</a> · <a href="https://man7.org/linux/man-pages/man1/dmesg.1.html">dmesg(1)</a> · <a href="https://man7.org/linux/man-pages/man8/vmstat.8.html">vmstat(8)</a> · <a href="https://man7.org/linux/man-pages/man1/mpstat.1.html">mpstat(1)</a> · <a href="https://man7.org/linux/man-pages/man1/pidstat.1.html">pidstat(1)</a></li>
+    <li><a href="https://man7.org/linux/man-pages/man1/iostat.1.html">iostat(1)</a> · <a href="https://man7.org/linux/man-pages/man1/free.1.html">free(1)</a> · <a href="https://man7.org/linux/man-pages/man1/sar.1.html">sar(1)</a> · <a href="https://man7.org/linux/man-pages/man1/top.1.html">top(1)</a></li>
+  </ul>
+</section>
+</main>
+</div>
+<footer>Built from the Netflix Tech Blog article <i>Linux Performance Analysis in 60,000 Milliseconds</i> by Brendan Gregg and the Netflix Performance Engineering team (2015). Example outputs are reproduced from the article for teaching and lightly trimmed; all explanations are in this handbook's own words. Column meanings the article doesn't cover, and notes on newer tool versions, come from the man pages. The shop case in chapter 13 is invented.</footer>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var code = btn.parentElement.querySelector('code').innerText;
+    var done = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function(){ selectCode(btn); });
+    } else { selectCode(btn); }
+  });
+});
+function selectCode(btn){
+  var el = btn.parentElement.querySelector('code');
+  var r = document.createRange(); r.selectNodeContents(el);
+  var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  btn.textContent = 'Selected: press Ctrl+C';
+}
+(function(){
+  var boxes = document.querySelectorAll('#checks input');
+  var prog = document.getElementById('prog');
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('perf-checks') || '{}'); } catch(e) {}
+  function store(){ try { localStorage.setItem('perf-checks', JSON.stringify(saved)); } catch(e) {} }
+  function render(){
+    var n = 0; boxes.forEach(function(b){ if (b.checked) n++; });
+    prog.innerHTML = '<b>' + n + ' of ' + boxes.length + '</b> steps ticked';
+  }
+  boxes.forEach(function(b){
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', function(){ saved[b.id] = b.checked; store(); render(); });
+  });
+  var clear = document.getElementById('clearList');
+  if (clear) clear.addEventListener('click', function(){ saved = {}; boxes.forEach(function(b){ b.checked = false; }); store(); render(); });
+  var pr = document.getElementById('printList');
+  if (pr) pr.addEventListener('click', function(){
+    document.body.classList.add('print-one');
+    var off = function(){ document.body.classList.remove('print-one'); window.removeEventListener('afterprint', off); };
+    window.addEventListener('afterprint', off);
+    window.print();
+    setTimeout(off, 1000);
+  });
+  render();
+})();
+</script>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.querySelector(".theme-toggle");
+  if(!btn) return;
+  var mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+  function current(){return root.getAttribute("data-theme")||(mq&&mq.matches?"dark":"light");}
+  function paint(){var d=current()==="dark";btn.textContent=d?"☀ Light":"☾ Dark";btn.setAttribute("aria-label",d?"Switch to light theme":"Switch to dark theme");}
+  btn.addEventListener("click",function(){var next=current()==="dark"?"light":"dark";root.setAttribute("data-theme",next);try{localStorage.setItem("lh-theme",next);}catch(e){}paint();});
+  if(mq&&mq.addEventListener)mq.addEventListener("change",paint);
+  paint();
+})();
+</script>

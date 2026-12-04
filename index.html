@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Literata:opsz,wght@7..72,400;7..72,700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light;--paper:#f7f8fb;--page:#fff;--ink:#1c1a29;--soft:#575470;--rule:#e2e1ea;--a:#0b84b5;--b:#e0533d;
+:root{color-scheme:light;--paper:#f7f8fb;--page:#fff;--ink:#1c1a29;--soft:#575470;--rule:#e2e1ea;--a:#0b84b5;--b:#e0533d;--c:#0f9b8e;
   --f-display:"Gloock",Georgia,serif;--f-body:"Literata",Georgia,serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#12111a;--page:#1a1925;--ink:#ecebf5;--soft:#a9a6c2;--rule:#2d2b3d;--a:#4bbde8;--b:#ff7a63;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#12111a;--page:#1a1925;--ink:#ecebf5;--soft:#a9a6c2;--rule:#2d2b3d;--a:#4bbde8;--b:#ff7a63;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#12111a;--page:#1a1925;--ink:#ecebf5;--soft:#a9a6c2;--rule:#2d2b3d;--a:#4bbde8;--b:#ff7a63;--c:#3fd0c0;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#12111a;--page:#1a1925;--ink:#ecebf5;--soft:#a9a6c2;--rule:#2d2b3d;--a:#4bbde8;--b:#ff7a63;--c:#3fd0c0;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17.5px;line-height:1.65;padding:56px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
 main{max-width:880px;margin:0 auto}
@@ -35,7 +35,7 @@ footer{margin-top:40px;color:var(--soft);font-size:14px}
 <main>
   <div class="kicker">Beginner handbooks · no experience needed</div>
   <h1>Linux, explained like a book</h1>
-  <p class="lede">Two colourful, plain-English handbooks. Every command is explained in simple words before it's shown, and every step links to the exact moment in the source video.</p>
+  <p class="lede">Three colourful, plain-English handbooks. Every command is explained in simple words before it's shown, and every step links to its source: the exact moment in a video, or the right part of the article.</p>
   <div class="books">
     <a class="book" href="folders-and-services.html" style="--hue:var(--a)">
       <em>Start here · 12 chapters · 3 videos</em>
@@ -47,8 +47,13 @@ footer{margin-top:40px;color:var(--soft);font-size:14px}
       <b>Locking down your Linux server</b>
       <span>Seven layers of defence: accounts and sudo, SSH keys, ports, firewalls (ufw, firewalld, iptables), fail2ban, updates, permissions, SELinux, encryption and monitoring.</span>
     </a>
+    <a class="book" href="performance.html" style="--hue:var(--c)">
+      <em>Then this · 15 chapters · Netflix Tech Blog</em>
+      <b>Is this Linux server slow? The first 60 seconds</b>
+      <span>Ten standard commands (uptime, dmesg, vmstat, mpstat, pidstat, iostat, free, sar, top) to check CPU, memory, disks and network in a minute, with every column of their output explained.</span>
+    </a>
   </div>
-  <footer>Built from videos by StackMonsters, CodeLucky, Tech With Diego, M Prashant and Packt. Each book lists its sources with timestamps.</footer>
+  <footer>Built from videos by StackMonsters, CodeLucky, Tech With Diego, M Prashant and Packt, and the Netflix Tech Blog article <i>Linux Performance Analysis in 60,000 Milliseconds</i>. Each book lists its sources.</footer>
 </main>
 <script>
 (function(){
